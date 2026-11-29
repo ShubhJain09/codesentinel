@@ -1,0 +1,96 @@
+:is(.cs-app,.cs-auth) .cs-character {
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  border-radius:0;
+  flex:none;
+  background:transparent;
+}
+:is(.cs-app,.cs-auth) .cs-character > :is(canvas,.cs-character-fallback) {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+:is(.cs-app,.cs-auth) .cs-character > canvas { opacity:0; display:block; mask-image:linear-gradient(#000 91%,transparent 100%); }
+:is(.cs-app,.cs-auth) .cs-character[data-character="ready"] > canvas { opacity:1; }
+:is(.cs-app,.cs-auth) .cs-character[data-character="ready"] > .cs-character-fallback { opacity:0; }
+:is(.cs-app,.cs-auth) .cs-character-fallback {
+  background-size:120% auto;
+  background-position:50% 10%;
+  background-repeat:no-repeat;
+  mask-image:radial-gradient(ellipse 75% 64% at 50% 47%,#000 61%,transparent 99%);
+}
+.cs-app .cs-overview-portrait > .cs-character-fallback { background-size:165% auto; background-position:54% 1%; }
+.cs-app .cs-detective-image > .cs-character-fallback { background-size:114% auto; background-position:54% 12%; }
+.cs-app .cs-character-avatar { object-fit:cover; object-position:50% 21%; border-radius:50%; }
+.cs-app .cs-detective-portrait.cs-character-avatar { background:none; }
+.cs-app .cs-detective-context { position:relative; }
+.cs-app .cs-character-toggle { position:absolute; z-index:1; top:18px; right:18px; }
+.cs-app .cs-character-toggle[aria-expanded="false"] { top:16px; }
+.cs-app .cs-overview-portrait { height:196px; align-self:center; }
+@media (width < 768px) {
+  .cs-app .cs-detective-image { height:112px; width:156px; }
+  .cs-app .cs-overview-portrait { height:154px; }
+  .cs-app .cs-overview-portrait > .cs-character-fallback { background-size:217% auto; }
+}
+
+.cs-app .cs-studio-character-header .cs-studio-character-toggle { margin-inline-start:auto; }
+.cs-app .cs-character-preview { min-height:100vh; background:#121314; color:#efefed; padding:24px; }
+.cs-app .cs-character-preview-controls { display:flex; flex-wrap:wrap; gap:16px; }
+.cs-app .cs-character-preview-controls label { display:grid; gap:6px; }
+.cs-app .cs-character-preview-frame { width:min(100%,730px); height: min(570px,58vh); margin:24px 0; background:#1d1e20; }
+.cs-app .cs-character-preview-frame .cs-character { width:100%; height:100%; }
+
+:is(.cs-app,.cs-auth) .cs-character-caption { display:flex; align-items:center; gap:7px; }
+:is(.cs-app,.cs-auth) .cs-character-motion {
+  display:inline-grid;
+  place-items:center;
+  flex:none;
+  width:28px;
+  height:28px;
+  border-radius:5px;
+  color:inherit;
+}
+:is(.cs-app,.cs-auth) .cs-character-motion:hover { background:#ffffff0d; }
+.cs-auth .cs-auth-portrait {
+  width:clamp(215px,21vw,304px);
+  height:clamp(252px,37dvh,340px);
+}
+.cs-auth .cs-auth-portrait > canvas { mask-image:none; }
+.cs-auth .cs-auth-portrait > .cs-character-fallback { background-size:auto 104%; background-position:center; }
+.cs-app .cs-studio-assistant > .cs-studio-assistant-body { padding-block-start:0; }
+.cs-app .cs-studio-character-stage { margin:0 -14px 12px; border-bottom:1px solid var(--cs-hairline); }
+.cs-app .cs-studio-portrait { width:100%; height:clamp(180px,25dvh,218px); }
+.cs-app .cs-studio-portrait > .cs-character-fallback { background-size:auto 118%; background-position:center 17%; }
+.cs-app .cs-studio-character-toggle { flex:none; }
+.cs-app .cs-studio-assistant > footer { flex:none; }
+.cs-app .cs-overview-finding { text-decoration:underline; text-decoration-color:var(--cs-muted); text-underline-offset:3px; }
+.cs-app .cs-detective-context .cs-detective-evidence-plate {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:fit-content;
+  max-width:100%;
+  min-height:34px;
+  margin:-3px 0 6px auto;
+  padding:5px 8px;
+  border:1px solid var(--cs-strong-border);
+  border-radius:5px;
+  background:var(--cs-navigation);
+  color:var(--cs-secondary);
+  font-size:12px;
+}
+.cs-app .cs-detective-evidence-plate[data-active="true"] { border-color:var(--cs-copper); color:var(--cs-ink); }
+.cs-app .cs-detective-evidence-plate span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cs-app .cs-detective-evidence-plate :is(svg,code) { flex:none; }
+@media (width < 880px) {
+  .cs-auth .cs-auth-portrait { width:clamp(140px,38vw,196px); height:clamp(178px,42vw,224px); }
+}
+@media (width < 1050px) {
+  .cs-app .cs-studio-portrait { height:180px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  :is(.cs-app,.cs-auth) .cs-character-motion { display:none; }
+}

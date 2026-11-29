@@ -1,334 +1,304 @@
-import { ArrowLeft, CaretLeft, CaretRight, Check, Copy, FileCode } from '@phosphor-icons/react';
-import { useEffect, useId, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { SeverityBadge, SeverityGlyph, StatusLabel } from '../components/brand';
-import { Diff } from '../components/code';
-import { ReviewNote } from '../components/note';
-import { RULESET_VERSION, getRule } from '../data/rules';
-import {
-  STATUS_HINT,
-  STATUS_LABEL,
-  findScan,
-  findingsFor,
-  formatTime,
-  prOf,
-  reviewOf,
-  setReview,
-  useStore,
-  type ReviewStatus,
-} from '../lib/store';
-import { Crumbs } from './Shell';
+import { ArrowLeft, ChevronLeft, ChevronRight, Search, WrapText } from 'lucide-react';
+import { Fragment, useEffect, useState } from 'react';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { CharacterAvatar } from './character/Character';
+import { SEVERITY_LABEL, SEVERITY_ORDER, type Severity } from '../data/rules';
+import { STATUS_LABEL, type ReviewStatus } from '../lib/store';
 import { NotFound } from './pages';
+import { CopyButton, Syntax } from './workspace/Evidence';
+import { findingHref, pullHref, repoHref, scanHref, useFixtureWorkspace, type DisplayHunk, type DisplayLine, type FixtureFinding } from './workspace/fixture';
+import { DecisionLabel, Ledger, SeverityBars } from './workspace/foundation';
+import { DockedReviewDecision } from './workspace/Review';
+import { executionLabel, queueTrail, reportLabel, Tabs, Time } from './workspace/ui';
 
-const ORDER: ReviewStatus[] = ['open', 'in_review', 'resolved', 'accepted_risk'];
+type FindingTab = 'evidence' | 'diff' | 'scan' | 'history';
+type StatusGroup = 'open' | 'in_review' | 'decided' | 'all';
+type Workspace = ReturnType<typeof useFixtureWorkspace>;
+type Entry = NonNullable<ReturnType<Workspace['getFinding']>>;
 
-function Decision({ fingerprint }: { fingerprint: string }) {
-  const s = useStore();
-  const rec = reviewOf(s, fingerprint);
-  const [pending, setPending] = useState<ReviewStatus | null>(null);
-  const [reason, setReason] = useState('');
-  const [saved, setSaved] = useState<'ok' | 'session' | null>(null);
-  const reasonId = useId();
-  const groupId = useId();
+function belongsTo(status: ReviewStatus, group: StatusGroup) {
+  if (group === 'all') return true;
+  if (group === 'decided') return status === 'resolved' || status === 'accepted_risk';
+  return status === group;
+}
 
-  useEffect(() => {
-    setPending(null);
-    setReason('');
-    setSaved(null);
-  }, [fingerprint]);
+const statusGroups = [
+  ['open', 'Open'], ['in_review', 'In review'], ['decided', 'Decided'], ['all', 'All'],
+] as const;
 
-  const choose = (st: ReviewStatus) => {
-    if (st === 'accepted_risk') {
-      setPending(st);
-      setSaved(null);
-      return;
-    }
-    setPending(null);
-    setSaved(setReview(fingerprint, st) ? 'ok' : 'session');
+function CaseList({ entries, current, trail }: {
+  entries: readonly FixtureFinding[];
+  current: FixtureFinding;
+  trail: ReturnType<typeof queueTrail>;
+}) {
+  const [search, setSearch] = useState('');
+  const [severity, setSeverity] = useState<Severity>();
+  const [group, setGroup] = useState<StatusGroup>(belongsTo(current.review.status, 'open') ? 'open' : 'all');
+  const term = search.trim().toLowerCase();
+  const filtered = entries.filter(finding =>
+    (!severity || finding.severity === severity) &&
+    `${finding.rule.name} ${finding.rule.id} ${finding.path} ${finding.repo} ${finding.fingerprint}`.toLowerCase().includes(term),
+  );
+  const shown = filtered.filter(f => belongsTo(f.review.status, group));
+
+  return <aside className="cs-case-list" aria-labelledby="cs-case-list-title">
+    <div className="cs-case-list-controls">
+      <div className="cs-case-list-heading"><h2 id="cs-case-list-title">Findings</h2><span role="status">{shown.length} shown</span></div>
+      <label className="cs-list-search">
+        <Search size={14} aria-hidden="true" /><span className="visually-hidden">Search title, rule or path</span>
+        <input type="search" placeholder="Search title, rule or path" value={search} onChange={event => setSearch(event.currentTarget.value)} />
+      </label>
+      <div className="cs-severity-filters" role="group" aria-label="Filter by severity">
+        <button type="button" aria-pressed={severity === undefined} onClick={() => setSeverity(undefined)}>All<span className="visually-hidden"> severities</span></button>
+        {SEVERITY_ORDER.filter(level => level !== 'info' || entries.some(f => f.severity === 'info')).map(level => <button key={level} type="button" aria-pressed={severity === level} onClick={() => setSeverity(level)}>
+          <SeverityBars severity={level} label />
+        </button>)}
+      </div>
+      <div className="cs-list-status" role="group" aria-label="Filter by review status">
+        {statusGroups.map(([value, label]) => <button type="button" key={value} aria-pressed={group === value} onClick={() => setGroup(value)}>
+          {label} <span>{filtered.filter(f => belongsTo(f.review.status, value)).length}</span>
+        </button>)}
+      </div>
+    </div>
+    <div className="cs-case-rows">
+      {shown.map(f => <Link key={`${f.scanId}-${f.fingerprint}`} to={findingHref(f.scanId, f.fingerprint)} state={trail}
+        className="cs-case-row" aria-current={f.scanId === current.scanId && f.fingerprint === current.fingerprint ? 'page' : undefined}>
+        <SeverityBars severity={f.severity} /><span className="visually-hidden">{SEVERITY_LABEL[f.severity]} severity. </span>
+        <div><strong>{f.rule.name}</strong>
+          <p className="cs-row-path" title={`${f.path}:${f.line}`}>{f.path}:{f.line}</p>
+          <p className="cs-row-meta"><code>{f.rule.id}</code><DecisionLabel status={f.review.status} />{f.repo}</p>
+        </div>
+      </Link>)}
+      {shown.length === 0 && <p className="cs-list-empty">No findings match these filters.</p>}
+    </div>
+  </aside>;
+}
+
+function EvidenceWindow({ entry, diff }: { entry: Entry; diff: boolean }) {
+  const [wrap, setWrap] = useState(false);
+  const { selected, hunks, finding, file, report } = entry;
+  const hunk = hunks.find(part => part.lines.includes(selected));
+  const source = hunk?.lines.filter(line => line.kind !== 'del') ?? [];
+  const focalIndex = source.indexOf(selected);
+  const windowLines = source.slice(Math.max(0, focalIndex - 5), focalIndex + 6);
+  const rows: readonly DisplayHunk[] = diff ? hunks : [{ header: '', lines: windowLines }];
+
+  const showLine = (line: DisplayLine) => {
+    const marked = line.occurrences.find(occurrence => occurrence.id === finding.fingerprint);
+    return <div className="cs-code-line" data-kind={line.kind} data-flagged={Boolean(marked)} key={line.id}>
+      <span aria-hidden="true" />
+      <span className="cs-gutter" aria-hidden="true">{diff ? line.oldNo : ''}</span>
+      <span className="cs-gutter"><span className="visually-hidden">{line.newNo ? 'Line ' : 'Removed line '}</span>{line.newNo ?? <span className="visually-hidden">{line.oldNo}</span>}</span>
+      <span className="cs-code-sign" aria-hidden="true">{line.kind === 'add' ? '+' : line.kind === 'del' ? '−' : ''}</span>
+      <code>{marked && <span className="visually-hidden">Flagged evidence. </span>}
+        <Syntax text={line.displayText} ranges={marked?.ranges ?? []} />
+        {diff && line.occurrences.filter(occurrence => occurrence.id !== finding.fingerprint).map(occurrence =>
+          <Link key={occurrence.id} className="cs-line-link" to={`${findingHref(finding.scanId, occurrence.id)}?tab=diff`}
+            aria-label={`Open finding: ${occurrence.title}`}>↗</Link>,
+        )}
+      </code>
+    </div>;
   };
 
-  const value = pending ?? rec.status;
-
-  return (
-    <section className="panel" aria-labelledby={`${groupId}-h`}>
-      <h2 className="panel__title" id={`${groupId}-h`}>
-        Review decision
-      </h2>
-      <p className="panel__hint">Record what should happen with this finding. It does not change the scan result.</p>
-      <fieldset className="decision" aria-labelledby={`${groupId}-h`}>
-        {ORDER.map((st) => (
-          <label key={st} className={`decision__opt${value === st ? ' is-on' : ''}`}>
-            <input type="radio" name={`decision-${fingerprint}`} value={st} checked={value === st} onChange={() => choose(st)} />
-            <span className="decision__radio" aria-hidden="true" />
-            <span className="decision__text">
-              <span className="decision__label">{STATUS_LABEL[st]}</span>
-              <span className="decision__hint">{STATUS_HINT[st]}</span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
-
-      {pending === 'accepted_risk' && (
-        <form
-          className="decision__reason"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (reason.trim().length < 8) return;
-            setSaved(setReview(fingerprint, 'accepted_risk', reason.trim()) ? 'ok' : 'session');
-            setPending(null);
-            setReason('');
-          }}
-        >
-          <label htmlFor={reasonId} className="field__label">
-            Why is this risk acceptable?
-          </label>
-          <textarea
-            id={reasonId}
-            className="textarea"
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            placeholder="For example: only used in local development, overridden in production"
-            aria-describedby={`${reasonId}-hint`}
-          />
-          <p id={`${reasonId}-hint`} className="field__hint">
-            Required, at least 8 characters.
-          </p>
-          <div className="decision__actions">
-            <button type="button" className="btn btn--ghost btn--sm" onClick={() => setPending(null)}>
-              Cancel
-            </button>
-            <button type="submit" className="btn btn--primary btn--sm" disabled={reason.trim().length < 8}>
-              Save decision
-            </button>
-          </div>
-        </form>
-      )}
-
-      <p className="decision__saved" role="status">
-        {saved === 'ok' && (
-          <>
-            <Check size={14} weight="bold" /> Saved in this browser
-          </>
-        )}
-        {saved === 'session' && <>Saved for this session only — browser storage is unavailable</>}
-      </p>
-
-      {rec.history.length > 0 && (
-        <>
-          <h3 className="panel__sub">History</h3>
-          <ol className="history">
-            {[...rec.history].reverse().map((e) => (
-              <li key={e.at}>
-                <StatusLabel status={e.status} />
-                <span className="history__meta">
-                  {e.actor} · {formatTime(e.at)}
-                </span>
-                {e.reason && <span className="history__reason">“{e.reason}”</span>}
-              </li>
-            ))}
-          </ol>
-        </>
-      )}
-    </section>
-  );
+  return <section className="cs-code-card" aria-label={diff ? 'File diff' : 'Source evidence'}>
+    <header><span>{file.path}</span><div className="cs-code-tools">
+      <span title="The local fixture does not record a commit SHA">{report.pr.branch}</span>
+      <button type="button" className="cs-icon-button" aria-label="Wrap lines" title="Wrap lines" aria-pressed={wrap} onClick={() => setWrap(!wrap)}>
+        <WrapText size={14} aria-hidden="true" />
+      </button>
+      <CopyButton text={selected.displayText} label="Copy flagged line" iconOnly />
+    </div></header>
+    <div className="cs-code-scroll" data-wrap={wrap} tabIndex={0} role="region" aria-label={diff ? 'Scrollable file diff' : 'Scrollable source evidence'}>
+      <div className="cs-code-grid">
+        {rows.map(hunk => <Fragment key={hunk.lines[0]?.id ?? hunk.header}>
+          {diff && <div className="cs-hunk">{hunk.header}</div>}
+          {hunk.lines.map(showLine)}
+        </Fragment>)}
+      </div>
+    </div>
+  </section>;
 }
 
 export function Finding() {
   const { scanId = '', fp = '' } = useParams();
-  const s = useStore();
-  const navigate = useNavigate();
-  const scan = findScan(s, scanId);
-  const [copied, setCopied] = useState(false);
-  const [allLines, setAllLines] = useState(false);
-  const codeRef = useRef<HTMLDivElement>(null);
+  const location = useLocation();
+  const workspace = useFixtureWorkspace();
+  const entry = workspace.getFinding(scanId, fp);
+  if (!entry) return <NotFound title="Finding unavailable" description="This finding may belong to a scan run in a different browser." />;
 
-  if (!scan) return <NotFound what="scan" />;
-  const pr = prOf(scan);
-  const findings = findingsFor(pr);
-  const index = findings.findIndex((f) => f.fingerprint === fp);
-  const finding = findings[index];
-  if (!finding) return <NotFound what="finding" />;
-  const rule = getRule(finding.ruleId);
-  const file = pr.files.find((f) => f.path === finding.filePath)!;
-  const prev = findings[index - 1];
-  const next = findings[index + 1];
-  const location = `${finding.filePath}:${finding.line}`;
-  const reportHref = `/app/scans/${scan.id}`;
-  const hrefFor = (f: { fingerprint: string }) => `/app/scans/${scan.id}/findings/${f.fingerprint}`;
+  const entries = [...workspace.findings].sort((a, b) => SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity));
+  const trail = queueTrail(location.state);
+  return <div className="cs-investigation">
+    <CaseList entries={entries} current={entry.finding} trail={trail} />
+    <FindingView key={`${scanId}-${fp}`} entry={entry} saveReview={workspace.saveReview} trail={trail} />
+  </div>;
+}
 
-  const jump = () => {
-    const row = codeRef.current?.querySelector<HTMLElement>(`[data-line="${finding.line}"]`);
-    row?.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    row?.classList.remove('is-pulsed');
-    void row?.offsetWidth;
-    row?.classList.add('is-pulsed');
-  };
+const knownTabs: readonly FindingTab[] = ['evidence', 'diff', 'scan', 'history'];
 
-  const copy = async () => {
+function FindingView({ entry, saveReview, trail }: {
+  entry: Entry;
+  saveReview: Workspace['saveReview'];
+  trail: ReturnType<typeof queueTrail>;
+}) {
+  const { finding, report, selected, file } = entry;
+  const { scan, pr, coverage } = report;
+  const { rule, review, fingerprint } = finding;
+  const location = useLocation();
+  const [query, setQuery] = useSearchParams();
+  const requested = query.get('tab') as FindingTab | null;
+  const tab = requested && knownTabs.includes(requested) ? requested : 'evidence';
+  const [saved, setSaved] = useState('');
+  const [copyNotice, setCopyNotice] = useState('');
+
+  useEffect(() => {
+    if (!copyNotice) return;
+    const timeout = window.setTimeout(() => setCopyNotice(''), 4200);
+    return () => window.clearTimeout(timeout);
+  }, [copyNotice]);
+
+  function setTab(value: FindingTab) {
+    const params = new URLSearchParams(query);
+    if (value === 'evidence') params.delete('tab');
+    else params.set('tab', value);
+    setQuery(params, { replace: true, state: location.state });
+  }
+
+  async function copyLink() {
     try {
-      await navigator.clipboard.writeText(location);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
+      await navigator.clipboard.writeText(window.location.href);
+      setCopyNotice('Link copied.');
     } catch {
-      setCopied(false);
+      setCopyNotice('Clipboard unavailable. Copy the link from the address bar.');
     }
-  };
+  }
 
-  return (
-    <div className="page page--finding">
-      <header className="fhead">
-        <Crumbs>
-          <Link to="/app/scans">Scans</Link>
-          <CaretRight size={12} aria-hidden="true" />
-          <Link to={reportHref}>
-            {scan.id} · {pr.repo} #{pr.number}
-          </Link>
-          <CaretRight size={12} aria-hidden="true" />
-          <span aria-current="page">
-            Finding {index + 1} of {findings.length}
-          </span>
-        </Crumbs>
+  const ruleUrl = `/app/rules?${new URLSearchParams({ rule: rule.id })}`;
+  const toolContext = new URLSearchParams({ repo: pr.repo, branch: pr.branch, file: file.path, scan: scan.id, finding: fingerprint });
+  const detectiveUrl = `/app/detective?${toolContext}`;
+  const exactMatch = selected.occurrences.find(item => item.id === fingerprint)?.ranges[0];
+  const matchedText = exactMatch && selected.displayText.slice(exactMatch.start, exactMatch.end);
+  const index = report.findings.indexOf(finding);
+  const previous = report.findings[index - 1];
+  const next = report.findings[index + 1];
+  const rationale = rule.why.startsWith(rule.summary) ? rule.why.slice(rule.summary.length).trim() : rule.why;
+  const tabs = [
+    { id: 'evidence', label: 'Evidence' }, { id: 'diff', label: 'Diff' },
+    { id: 'scan', label: 'Scan context' }, { id: 'history', label: `Activity · ${review.history.length + 1}` },
+  ] satisfies { id: FindingTab; label: string }[];
 
-        <div className="fhead__bar">
-          <Link to={reportHref} className="btn btn--secondary btn--sm">
-            <ArrowLeft size={16} weight="bold" />
-            Back to scan report
-          </Link>
-          <div className="fhead__step" role="group" aria-label="Move between findings">
-            <button type="button" className="btn btn--ghost btn--sm" disabled={!prev} onClick={() => prev && navigate(hrefFor(prev))}>
-              <CaretLeft size={16} weight="bold" />
-              Previous
-            </button>
-            <span className="fhead__pos tnum">
-              {index + 1} / {findings.length}
-            </span>
-            <button type="button" className="btn btn--ghost btn--sm" disabled={!next} onClick={() => next && navigate(hrefFor(next))}>
-              Next
-              <CaretRight size={16} weight="bold" />
-            </button>
+  return <div className="cs-case">
+    <div className="cs-case-scroll">
+      <div className="cs-case-content">
+        <div className="cs-case-top">
+          <span className="cs-case-folder" title={`Finding fingerprint: ${fingerprint}`}>CASE {fingerprint}</span>
+          <div className="cs-case-pager" role="group" aria-label="Findings in this scan">
+            <Link className={`cs-queue-return${trail ? ' cs-trail-return' : ''}`} to={{ pathname: '/app/findings', search: trail?.queueSearch ?? '' }} state={trail}
+              aria-label="Back to findings" title="Back to findings"><ArrowLeft size={14} aria-hidden="true" /></Link>
+            {previous ? <Link className="cs-icon-button" to={findingHref(scan.id, previous.fingerprint)} state={trail} aria-label="Previous finding"><ChevronLeft size={13} aria-hidden="true" /></Link>
+              : <button type="button" className="cs-icon-button" disabled aria-label="Previous finding"><ChevronLeft size={13} aria-hidden="true" /></button>}
+            <span>{index + 1} of {report.findings.length}</span>
+            {next ? <Link className="cs-icon-button" to={findingHref(scan.id, next.fingerprint)} state={trail} aria-label="Next finding"><ChevronRight size={13} aria-hidden="true" /></Link>
+              : <button type="button" className="cs-icon-button" disabled aria-label="Next finding"><ChevronRight size={13} aria-hidden="true" /></button>}
           </div>
         </div>
 
-        <div className="fhead__main">
-          <SeverityBadge severity={finding.severity} />
-          <h1 className="fhead__title">{rule.name}</h1>
-          <p className="fhead__summary">{rule.summary}</p>
-          <div className="fhead__loc">
-            <button type="button" className="loc" onClick={jump}>
-              <FileCode size={18} aria-hidden="true" />
-              <span className="mono">{finding.filePath}</span>
-              <span className="loc__line">line {finding.line}</span>
-            </button>
-            <button type="button" className="btn btn--ghost btn--sm" onClick={copy}>
-              {copied ? <Check size={16} weight="bold" /> : <Copy size={16} />}
-              {copied ? 'Copied' : 'Copy location'}
-            </button>
+        <header className="cs-case-card">
+          <h1>{rule.name}</h1>
+          <p>{rule.summary}</p>
+          <div className="cs-case-meta">
+            <span className="cs-case-severity"><SeverityBars severity={finding.severity} label /></span>
+            <DecisionLabel status={review.status} />
+            <code>{rule.cwe}</code><span>{rule.category}</span>
+            <Link to={pullHref(pr.repo, pr.number)}>{pr.repo} #{pr.number}</Link>
+            <span>Detected <Time iso={scan.startedAt} /> · {scan.id}</span>
           </div>
-        </div>
-      </header>
+          <div className="cs-case-actions">
+            <Link className="cs-button cs-with-portrait" to={detectiveUrl}><CharacterAvatar className="cs-detective-portrait" />Investigate with Detective</Link>
+            <Link className="cs-button" to={`/app/studio?${toolContext}`}>Open in Studio</Link>
+            <button type="button" className="cs-button cs-button-quiet" onClick={() => void copyLink()}>Copy link</button>
+          </div>
+        </header>
 
-      <div className="flayout">
-        <section className="codecard" aria-label={`Source of ${finding.filePath}`} ref={codeRef}>
-          <header className="codecard__head">
-            <span className="mono codecard__path">
-              <span className="codecard__dir">{finding.filePath.slice(0, finding.filePath.lastIndexOf('/') + 1)}</span>
-              {finding.filePath.slice(finding.filePath.lastIndexOf('/') + 1)}
-            </span>
-            <span className="chip">{file.status === 'added' ? 'New file in this pull request' : 'Changed in this pull request'}</span>
-            <span className="codecard__stats tnum" aria-label={`${file.additions} lines added, ${file.deletions} removed`}>
-              <span className="add">+{file.additions}</span> <span className="del">−{file.deletions}</span>
-            </span>
-            <button type="button" className="btn btn--ghost btn--sm codecard__toggle" aria-pressed={allLines} onClick={() => setAllLines((v) => !v)}>
-              {allLines ? 'Show lines near the finding' : 'Show all changed lines'}
-            </button>
-          </header>
-          <Diff
-            file={file}
-            findings={[finding]}
-            allFindings={findings}
-            selected={finding.fingerprint}
-            renderNote={(f) => <ReviewNote finding={f} variant="full" headingLevel={2} hideTitle />}
-            around={allLines ? 0 : 3}
-            sweep
-          />
-          {!allLines && (
-            <button type="button" className="codecard__more" onClick={() => setAllLines(true)}>
-              Showing lines near the finding · show all {file.hunks.reduce((n, h) => n + h.lines.length, 0)} changed lines
-            </button>
-          )}
-          <p className="codecard__foot">Code is shown as text and never executed. Secret-like values are redacted.</p>
-        </section>
+        <Tabs label="Finding detail" tabs={tabs} idBase="finding-v21" value={tab} onChange={setTab} />
+        {tabs.map(({ id }) => <div key={id} id={`finding-v21-panel-${id}`} hidden={tab !== id} role="tabpanel" aria-labelledby={`finding-v21-tab-${id}`} tabIndex={0}>
+          {tab === id && <>
+            {(id === 'evidence' || id === 'diff') && <EvidenceWindow entry={entry} diff={id === 'diff'} />}
+            {id === 'evidence' && <>
+              <div className="cs-evidence-facts">
+                <section aria-labelledby="cs-ledger-title">
+                  <div className="cs-section-heading"><h2 id="cs-ledger-title">Evidence ledger</h2><Link to={ruleUrl}>Rule details →</Link></div>
+                  <Ledger items={[
+                    { label: 'Matched text', value: matchedText ? <code>{matchedText}</code> : 'Line match' },
+                    { label: 'Location', value: <code title={file.path}>{file.path.split('/').at(-1)}:{finding.line}</code> },
+                    { label: 'Rule', value: <><code>{rule.id}</code> · {rule.category} · {rule.cwe}</> },
+                    { label: 'Detection', value: 'Pattern match on an added line' },
+                    { label: 'Pinned revision', value: 'Unavailable for local fixture' },
+                    { label: 'Redaction', value: rule.redactMatch ? 'Secret masked' : 'Applied where required' },
+                  ]} />
+                </section>
+                <section className="cs-risk-copy" aria-labelledby="cs-risk-title">
+                  <h2 id="cs-risk-title">Why this may be risky</h2>
+                  <p>{rationale} {rule.impact}</p>
+                  <p className="cs-evidence-note">The scanner reports a pattern match on an added line. Exploitability requires further review.</p>
+                </section>
+              </div>
 
-        <aside className="fside" aria-label="Decision and details">
-          <Decision fingerprint={finding.fingerprint} />
+              <section className="cs-suggestion" aria-labelledby="cs-suggestion-title">
+                <div className="cs-section-heading">
+                  <h2 id="cs-suggestion-title">Suggested correction</h2><span className="cs-advisory">Advisory · not applied</span>
+                  <CopyButton label="Copy suggested line" text={rule.safer.after} iconOnly />
+                </div>
+                <p>{rule.remediation}</p>
+                <div className="cs-suggest-code" tabIndex={0} role="region" aria-label="Advisory before and after code example">
+                  <div data-kind="del"><span aria-hidden="true">−</span><span className="visually-hidden">Before: </span><code><Syntax text={rule.safer.before} /></code></div>
+                  <div data-kind="add"><span aria-hidden="true">+</span><span className="visually-hidden">Suggested: </span><code><Syntax text={rule.safer.after} /></code></div>
+                </div>
+                <details><summary>Rule details and known limitations</summary>
+                  <p>{rule.matches}</p><ul>{rule.limitations.map(item => <li key={item}>{item}</li>)}</ul>
+                </details>
+              </section>
 
-          <section className="panel" aria-labelledby="facts-h">
-            <h2 className="panel__title" id="facts-h">
-              Finding details
-            </h2>
-            <dl className="facts">
-              <div>
-                <dt>Rule</dt>
-                <dd>
-                  {rule.id} · {rule.category}
-                </dd>
-              </div>
-              <div>
-                <dt>Weakness</dt>
-                <dd>{rule.cwe}</dd>
-              </div>
-              <div>
-                <dt>Location</dt>
-                <dd className="mono">{location}</dd>
-              </div>
-              <div>
-                <dt>Detected</dt>
-                <dd>{formatTime(scan.startedAt)}</dd>
-              </div>
-              <div>
-                <dt>Scan</dt>
-                <dd>
-                  {scan.id} · {scan.origin === 'sample' ? 'sample record' : 'run in this browser'}
-                </dd>
-              </div>
-              <div>
-                <dt>Ruleset</dt>
-                <dd>{RULESET_VERSION}</dd>
-              </div>
-              <div>
-                <dt>Finding ID</dt>
-                <dd className="mono">{finding.fingerprint}</dd>
-              </div>
-            </dl>
-          </section>
-
-          <section className="panel" aria-labelledby="others-h">
-            <h2 className="panel__title" id="others-h">
-              In this scan
-            </h2>
-            <ol className="others">
-              {findings.map((f, i) => (
-                <li key={f.fingerprint}>
-                  <Link to={hrefFor(f)} className={`others__row${f.fingerprint === finding.fingerprint ? ' is-current' : ''}`} aria-current={f.fingerprint === finding.fingerprint ? 'page' : undefined}>
-                    <span className={`others__glyph sev-fg--${f.severity}`}>
-                      <SeverityGlyph severity={f.severity} />
-                    </span>
-                    <span className="others__text">
-                      <span className="others__title">
-                        {i + 1}. {getRule(f.ruleId).name}
-                      </span>
-                      <span className="others__loc mono">
-                        {f.filePath.split('/').pop()}:{f.line}
-                      </span>
-                    </span>
-                    <StatusLabel status={reviewOf(s, f.fingerprint).status} />
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          </section>
-        </aside>
+              <section className="cs-detective-panel" aria-labelledby="cs-detective-title">
+                <div><CharacterAvatar className="cs-detective-portrait" /><div><h2 id="cs-detective-title">Detective investigation</h2><p>Investigate this scanner finding in a simulated conversation.</p></div>
+                  <Link className="cs-button cs-button-primary" to={detectiveUrl}>Open Detective</Link>
+                </div>
+                <p>Detective requires an AI service. The evidence on this page comes from the deterministic scanner.</p>
+              </section>
+            </>}
+            {id === 'scan' && <section className="cs-scan-ledger" aria-label="Scan context"><Ledger items={[
+              { label: 'Scan', value: <><Link to={scanHref(scan.id)}>{scan.id}</Link> · {scan.origin === 'sample' ? 'Sample record' : 'Local run'}</> },
+              { label: 'Execution', value: executionLabel(report) },
+              { label: 'Outcome', value: reportLabel(report) },
+              { label: 'Engine', value: 'Highlight browser scanner' },
+              { label: 'Ruleset', value: <code>{coverage.rulesetVersion}</code> },
+              { label: 'Coverage', value: `${coverage.filesScanned} of ${coverage.filesChanged} changed files · ${coverage.linesScanned} added lines` },
+              { label: 'Outside scope', value: 'Context, removed lines and unsupported files' },
+              { label: 'Repository', value: <Link to={repoHref(pr.repo)}>{pr.repo}</Link> },
+              { label: 'Pull request', value: <Link to={pullHref(pr.repo, pr.number)}>#{pr.number} · {pr.title}</Link> },
+              { label: 'Branch', value: <code>{pr.branch} → {pr.base}</code> },
+              { label: 'Author', value: pr.author },
+              { label: 'Scan started', value: <Time iso={scan.startedAt} /> },
+              { label: 'Review', value: <DecisionLabel status={review.status} /> },
+            ]} /></section>}
+            {id === 'history' && <ol className="cs-activity" aria-label="Finding activity">
+              {[...review.history].reverse().map((event, index) => <li key={`${event.at}-${index}`}>
+                <strong>{event.actor}</strong> set status to {STATUS_LABEL[event.status]}
+                {event.reason && <blockquote>{event.reason}</blockquote>}
+                <p><Time iso={event.at} /></p>
+              </li>)}
+              <li><Link to={scanHref(scan.id)}>{scan.id}</Link> reported this finding on <code>{pr.branch}</code>
+                <p><Time iso={scan.startedAt} /> · Highlight browser scanner</p>
+              </li>
+            </ol>}
+          </>}
+        </div>)}
       </div>
     </div>
-  );
+    <DockedReviewDecision status={review.status} notice={saved} onSave={(status, reason) => {
+      setSaved(saveReview(fingerprint, status, reason)
+        ? 'Decision saved in this browser.' : 'Saved for this session. Browser storage is unavailable.');
+    }} />
+    <div className={copyNotice ? 'cs-toast' : 'visually-hidden'} role="status">{copyNotice}</div>
+  </div>;
 }

@@ -9,3 +9,19 @@ dist/
 *.pem
 *.key
 *.log
+
+# Local authoring inputs and private reference material
+/design/requirements/prd/
+/research/
+/design/final-v2.1/prototype/uploads/
+/design/final-v2.1/recovered/
+*.blend
+/design/**/*.zip
+
+# Local tooling and release-review evidence
+/.agents/
+/.codex/
+/.impeccable/
+/.playwright-mcp/
+/skills-lock.json
+/design/engineering/phase-7d/

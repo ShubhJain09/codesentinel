@@ -43,8 +43,11 @@ function hash(input: string): string {
   return (h >>> 0).toString(36);
 }
 
+/** Whether the prototype scanner can check this file. Any ineligible file fails the whole run. */
+export const isScannable = (file: Pick<FileDiff, 'path' | 'status'>): boolean => file.status !== 'binary' && SUPPORTED.test(file.path);
+
 function validate(files: readonly FileDiff[]): string | null {
-  const bad = files.find((f) => f.status === 'binary' || !SUPPORTED.test(f.path));
+  const bad = files.find((f) => !isScannable(f));
   return bad ? `Unsupported file type: ${bad.path}` : null;
 }
 
