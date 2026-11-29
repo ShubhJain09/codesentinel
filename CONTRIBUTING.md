@@ -37,4 +37,6 @@ npm run test:browser -- --workers=1
 
 Use the relevant local checks for the scope of your change. For browser behavior, include the affected route, viewport, and keyboard behavior when relevant. Report any checks you could not run. Hosted CI tests the production build in Chromium.
 
+CI temporarily keeps build output and browser diagnostics on the runner while artwork redistribution rights are under review. Use the Actions text logs for failures. Resume downloads only after the maintainers confirm redistribution rights for everything in the artifact or approve an artifact that contains only cleared material.
+
 Treat reports and examples with care, especially if they contain code or logs. Follow the [Code of Conduct](CODE_OF_CONDUCT.md) in issues, reviews, and pull requests.
