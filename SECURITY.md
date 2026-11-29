@@ -1,0 +1,13 @@
+# Security policy
+
+CodeSentinel is a frontend prototype. The current prerelease is [V2.1.0](https://github.com/ShubhJain09/codesentinel/releases/tag/v2.1.0). We accept vulnerability reports for that prerelease and the current `main` branch. There is no supported production release. Accounts, GitHub connections, AI assistance, and Studio execution are local demonstrations.
+
+## Report a vulnerability privately
+
+Use [GitHub private vulnerability reporting](https://github.com/ShubhJain09/codesentinel/security/advisories/new) for a suspected flaw in CodeSentinel, its public repository, or its build and release process. Include the affected commit or version, the behavior you observed, and the potential impact. Use the smallest example that can demonstrate the problem with fictional inputs.
+
+Keep sensitive vulnerability details out of public issues, pull requests, and comments. Redact credentials, personal information, and private code from evidence, even when reporting privately. Report the location and type of an exposed credential without including its value. If it is yours, revoke or rotate it promptly.
+
+## Demo fixtures
+
+The [sample data](src/data/fixtures.ts) and [scanner tests](src/lib/scanner.test.ts) deliberately include unsafe code examples and fictional credentials. A scanner match on those fixtures is expected. Report a flaw privately if the application mishandles evidence, leaks real data, or allows an unsafe action beyond the intended demonstration. Use a regular issue for an ordinary UI bug or scanner rule suggestion that can be discussed safely in public.
