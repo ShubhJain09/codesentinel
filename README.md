@@ -4,6 +4,8 @@
 
 Follow a scanner match to the exact line and revision, inspect the evidence, and record a decision before the pull request merges.
 
+[![CI](https://github.com/ShubhJain09/codesentinel/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ShubhJain09/codesentinel/actions/workflows/ci.yml)
+
 [V2.1 prerelease](https://github.com/ShubhJain09/codesentinel/releases/tag/v2.1.0) · [Run locally](#run-locally) · [Character asset guide](docs/character-assets.md)
 
 ![CodeSentinel marketing site with the original 3D Code Detective between a code excerpt and its finding](docs/assets/homepage.webp)
