@@ -1,0 +1,2 @@
+# Preserve the original byte representation of upstream license and notice files.
+public/third-party-licenses/** -text
