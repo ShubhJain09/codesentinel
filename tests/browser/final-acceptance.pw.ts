@@ -4,6 +4,12 @@ import axeCore from 'axe-core';
 const demoPassword = 'CodeSentinel-demo-only';
 const finding = '/app/scans/scan-0003/findings/h6tj9j';
 
+async function enterSampleAt(page: Page, destination: string) {
+  // Let the entry route grant sample access before it follows the destination.
+  await page.goto('/app/sample?' + new URLSearchParams({return: destination}));
+  await expect(page).toHaveURL(url => url.pathname + url.search + url.hash === destination);
+}
+
 async function emailForm(page: Page, username: string, password = demoPassword) {
   await page.getByLabel('Email', {exact:true}).fill(username+'@example.test');
   await page.getByLabel('Password', {exact:true}).fill(password);
@@ -194,8 +200,7 @@ test('returning account edits identity, changes privacy and can expire and resum
 });
 
 test('Studio stages provision a finding-scoped copy and keep edited buffers across navigation and runtime changes', async ({page})=>{
-  await page.goto('/app/sample');
-  await page.goto(finding);
+  await enterSampleAt(page,finding);
   await page.getByRole('link',{name:'Open in Studio'}).click();
   const start=page.getByRole('region',{name:'Starting your environment'});
   await expect(start).toBeVisible();
@@ -227,8 +232,7 @@ test('Studio stages provision a finding-scoped copy and keep edited buffers acro
 });
 
 test('Studio initialization retries after failure, supports cancel and carries repository file context', async ({page})=>{
-  await page.goto('/app/sample');
-  await page.goto('/app/studio?repo=demo-auth-service&branch=feature%2Fprofile-bios&file=src%2Fclient%2Fprofile.js&environment=fail');
+  await enterSampleAt(page,'/app/studio?repo=demo-auth-service&branch=feature%2Fprofile-bios&file=src%2Fclient%2Fprofile.js&environment=fail');
   await expect(page.getByRole('alert')).toContainText('could not be prepared');
   await page.getByRole('button',{name:'Retry startup'}).click();
   await page.getByRole('button',{name:'Cancel',exact:true}).click();
