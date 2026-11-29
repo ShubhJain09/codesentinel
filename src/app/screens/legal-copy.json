@@ -1,0 +1,268 @@
+{
+  "terms": {
+    "draft": true,
+    "kicker": "Legal",
+    "meta": [
+      "Version 0.3 draft",
+      "Effective date: to be confirmed",
+      "Last updated 28 Nov 2026"
+    ],
+    "title": "Terms of Service",
+    "s": [
+      [
+        "Who we are",
+        "CodeSentinel provides tools to scan source code for security risks, investigate findings with AI assistance and edit code in isolated environments. These terms cover your use of the CodeSentinel website, application, CLI and extensions."
+      ],
+      [
+        "Your account",
+        "You must meet the minimum age for your region to create an account. The provisional minimum is 13; the final policy, including any guardian-consent requirements, is subject to legal review. Keep your credentials secure and tell us about unauthorized use.",
+        "Organization owners may create accounts on behalf of members. Those accounts become yours once you activate them."
+      ],
+      [
+        "Your code and content",
+        "You keep all rights to your code. You give CodeSentinel permission to process it only to provide the service you request, such as running scans, answering Detective questions or running Studio sessions."
+      ],
+      [
+        "What the service does and doesn’t do",
+        "Scanner results are pattern matches, not proof of a vulnerability. “No rule matched” is not a security guarantee. AI responses can be wrong. You decide what to change, merge or deploy."
+      ],
+      [
+        "Acceptable use",
+        "Use CodeSentinel only on code you’re authorized to access, and follow the Acceptable Use Policy."
+      ],
+      [
+        "Changes and termination",
+        "We’ll give notice before material changes take effect. You can close your account at any time from Settings."
+      ]
+    ]
+  },
+  "privacy": {
+    "draft": true,
+    "kicker": "Legal",
+    "meta": [
+      "Version 0.3 draft",
+      "Effective date: to be confirmed",
+      "Last updated 28 Nov 2026"
+    ],
+    "title": "Privacy Policy",
+    "s": [
+      [
+        "Information we collect",
+        "Account details (name, username, email, date of birth for eligibility), workspace and organization membership, repository metadata you authorize, scan results, review decisions and product usage."
+      ],
+      [
+        "Date of birth",
+        "Used only to confirm eligibility at sign-up. It is never shown on your profile or to organization administrators."
+      ],
+      [
+        "Source code",
+        "We process code you or your organization authorize, to run the features you request. Studio working copies are deleted after 7 days without use."
+      ],
+      [
+        "AI processing",
+        "Detective requests are sent to an approved AI provider with the minimum context needed. Conversations are private to you and are not used to train models."
+      ],
+      [
+        "Your choices",
+        "Profiles are private by default. You can export your data or request deletion from Settings › Privacy and data."
+      ],
+      [
+        "Contact",
+        "Privacy questions go to the address published with the final policy."
+      ]
+    ]
+  },
+  "aup": {
+    "draft": true,
+    "kicker": "Legal",
+    "meta": [
+      "Version 0.3 draft",
+      "Effective date: to be confirmed",
+      "Last updated 28 Nov 2026"
+    ],
+    "title": "Acceptable Use Policy",
+    "s": [
+      [
+        "Authorized code only",
+        "Only scan, read or edit repositories you own or are permitted to work on."
+      ],
+      [
+        "No attacks through the platform",
+        "Don’t use Studio sandboxes or Detective to probe, attack or overload systems. Sandboxes have restricted network access and resource limits."
+      ],
+      [
+        "No abuse of other people",
+        "No harassment, spam invitations or impersonation."
+      ],
+      [
+        "Enforcement",
+        "We may limit or suspend accounts that violate this policy. Organization owners are told when their members are affected."
+      ]
+    ]
+  },
+  "security": {
+    "draft": true,
+    "kicker": "Legal",
+    "meta": [
+      "Version 0.3 draft",
+      "Effective date: to be confirmed",
+      "Last updated 28 Nov 2026"
+    ],
+    "title": "Security Policy",
+    "s": [
+      [
+        "Reporting a vulnerability",
+        "Report security issues in CodeSentinel through the security contact published with the final policy. Please don’t test against other customers’ data."
+      ],
+      [
+        "Isolation",
+        "Each Studio session runs in its own sandbox. Organization templates set runtime, resources and network policy."
+      ],
+      [
+        "Staff access",
+        "Platform staff can manage accounts and infrastructure but can’t read customer source code, finding evidence or Detective conversations."
+      ],
+      [
+        "Certifications",
+        "CodeSentinel holds no security certifications at this time. This page will list any that are obtained."
+      ]
+    ]
+  },
+  "cookies": {
+    "draft": true,
+    "kicker": "Legal",
+    "meta": [
+      "Version 0.3 draft",
+      "Effective date: to be confirmed",
+      "Last updated 28 Nov 2026"
+    ],
+    "title": "Cookie Policy",
+    "s": [
+      [
+        "Essential cookies",
+        "Used to keep you signed in and protect forms. Required for the service to work."
+      ],
+      [
+        "Preferences",
+        "Remember choices like sidebar state and theme. Stored in your browser."
+      ],
+      [
+        "Analytics",
+        "None are used in this prototype. Any future analytics will be optional and described here."
+      ]
+    ]
+  },
+  "ai": {
+    "draft": true,
+    "kicker": "Legal",
+    "meta": [
+      "Version 0.3 draft",
+      "Effective date: to be confirmed",
+      "Last updated 28 Nov 2026"
+    ],
+    "title": "AI Usage Policy",
+    "s": [
+      [
+        "Deterministic first",
+        "Scanners decide what matched. Detective explains and assists; it never changes scanner results or review decisions."
+      ],
+      [
+        "Approvals",
+        "Build and Autofix change code only in isolated working copies, and only after you approve. Nothing is pushed or merged on GitHub without a person confirming."
+      ],
+      [
+        "Privacy",
+        "Conversations are private to their author. Organization admins see usage totals at most."
+      ],
+      [
+        "Limits",
+        "Organizations set monthly budgets, approved providers and which roles may use Build or Autofix."
+      ],
+      [
+        "Accuracy",
+        "AI output can be incomplete or wrong. Verify changes with tests and a deterministic rescan."
+      ]
+    ]
+  },
+  "docs": {
+    "kicker": "Documentation",
+    "title": "Getting started with CodeSentinel",
+    "meta": [
+      "Product documentation",
+      "Updated 28 Nov 2026"
+    ],
+    "s": [
+      [
+        "Run your first scan",
+        "Open Scans › New scan. Choose a branch, a pull request or paste code. The scanner checks added lines in .js, .mjs, .cjs, .ts and .md files against 5 deterministic rules and reports execution, outcome and coverage separately."
+      ],
+      [
+        "Review findings",
+        "Each finding shows the matched line at a pinned revision, the rule and why it may be risky. Record a decision: Open, In review, Resolved or Accepted risk (with a rationale)."
+      ],
+      [
+        "Investigate with Code Detective",
+        "Use Investigate mode for an evidence-based explanation with citations. Detective reads only code you can access."
+      ],
+      [
+        "Fix and verify in Studio",
+        "Open the source in Studio, accept or write a fix, run tests and rescan the changed files. Then prepare a commit and pull request."
+      ],
+      [
+        "Connect GitHub",
+        "Signing in with GitHub doesn’t grant repository access. Install the GitHub App in Integrations and select repositories."
+      ],
+      [
+        "Without GitHub or AI",
+        "The scanner works on its own: paste code or use the CLI. No account connections or AI calls are needed."
+      ]
+    ]
+  },
+  "changelog": {
+    "kicker": "Changelog",
+    "title": "What’s new",
+    "meta": [
+      "Product updates"
+    ],
+    "s": [],
+    "isChangelog": true
+  },
+  "help": {
+    "kicker": "Support",
+    "title": "Help",
+    "meta": [
+      "Answers to common questions"
+    ],
+    "s": [],
+    "isHelp": true,
+    "isForm": true
+  },
+  "contact": {
+    "kicker": "Support",
+    "title": "Contact support",
+    "meta": [
+      "Prototype · tickets are simulated"
+    ],
+    "s": [],
+    "isForm": true
+  },
+  "data": {
+    "kicker": "Privacy",
+    "title": "Data requests",
+    "meta": [
+      "Export or delete your data"
+    ],
+    "s": [
+      [
+        "Export",
+        "Download a copy of your profile, preferences, review decisions and the scans you ran from Settings › Export data. You can also request it here."
+      ],
+      [
+        "Deletion",
+        "Delete your account from Settings › Delete account, or ask support. Deletion has a 14-day grace period. Organizations you solely own must be transferred first."
+      ]
+    ],
+    "isForm": true,
+    "settingsLink": "Open Privacy settings"
+  }
+}

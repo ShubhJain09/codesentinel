@@ -1,0 +1,283 @@
+{
+  "results": [
+    {
+      "tier": "ultra",
+      "originalHash": "423a481dec83a49df74087e1d1ad0183f081f71d16fb3542fd3e7640eed02633",
+      "derivedHash": "3e483d7085a1c22b7591b915e18db7d656514da012674dc2d2df540114c6bed4",
+      "originalBytes": 7629368,
+      "derivedBytes": 8045084,
+      "originalClips": [
+        [
+          "Discover",
+          3
+        ],
+        [
+          "Idle",
+          2
+        ],
+        [
+          "Investigate",
+          2
+        ],
+        [
+          "Investigation and Discovery",
+          10
+        ],
+        [
+          "Notice",
+          1.5
+        ],
+        [
+          "ReturnToIdle",
+          1.5
+        ]
+      ],
+      "embeddedCharacterBuffersMatch": true
+    },
+    {
+      "tier": "balanced",
+      "originalHash": "b6bcafb0384d4270c7403aef78f539f7c790af357c3f30730ce1150bc52855f1",
+      "derivedHash": "b592a473bb80b87ded7901dfce7ec8fc1ea5d45a4a4782eb649885c69545ad1a",
+      "originalBytes": 5244528,
+      "derivedBytes": 5660244,
+      "originalClips": [
+        [
+          "Discover",
+          3
+        ],
+        [
+          "Idle",
+          2
+        ],
+        [
+          "Investigate",
+          2
+        ],
+        [
+          "Investigation and Discovery",
+          10
+        ],
+        [
+          "Notice",
+          1.5
+        ],
+        [
+          "ReturnToIdle",
+          1.5
+        ]
+      ],
+      "embeddedCharacterBuffersMatch": true
+    },
+    {
+      "tier": "efficient",
+      "originalHash": "5d35002f5103b16dc4c3571f2812cd4257fcb6b5c23074efac9d95692bf82361",
+      "derivedHash": "2d8193c6b6186bb3267a811bc6c538f9f75f42a826e9cb90f8c2acc74850a5d4",
+      "originalBytes": 3308944,
+      "derivedBytes": 3724660,
+      "originalClips": [
+        [
+          "Discover",
+          3
+        ],
+        [
+          "Idle",
+          2
+        ],
+        [
+          "Investigate",
+          2
+        ],
+        [
+          "Investigation and Discovery",
+          10
+        ],
+        [
+          "Notice",
+          1.5
+        ],
+        [
+          "ReturnToIdle",
+          1.5
+        ]
+      ],
+      "embeddedCharacterBuffersMatch": true
+    }
+  ],
+  "authored": [
+    {
+      "name": "Auth Concern",
+      "duration": 1.25,
+      "moving": 4
+    },
+    {
+      "name": "Auth Confirm",
+      "duration": 1.125,
+      "moving": 12
+    },
+    {
+      "name": "Auth Listen",
+      "duration": 0.75,
+      "moving": 12
+    },
+    {
+      "name": "Auth Privacy",
+      "duration": 0.8333333333333334,
+      "moving": 13
+    },
+    {
+      "name": "Auth Rest",
+      "duration": 5.083333333333333,
+      "moving": 3
+    },
+    {
+      "name": "Auth Wait",
+      "duration": 2.0833333333333335,
+      "moving": 4
+    },
+    {
+      "name": "Auth Welcome",
+      "duration": 1.75,
+      "moving": 5
+    },
+    {
+      "name": "Detective Cancel",
+      "duration": 1.125,
+      "moving": 13
+    },
+    {
+      "name": "Detective Consider",
+      "duration": 1.6666666666666667,
+      "moving": 12
+    },
+    {
+      "name": "Detective Discover",
+      "duration": 1.4166666666666667,
+      "moving": 13
+    },
+    {
+      "name": "Detective Draft",
+      "duration": 1.8333333333333333,
+      "moving": 7
+    },
+    {
+      "name": "Detective Explain",
+      "duration": 1.7083333333333333,
+      "moving": 4
+    },
+    {
+      "name": "Detective Inspect",
+      "duration": 2.2916666666666665,
+      "moving": 13
+    },
+    {
+      "name": "Detective Listen",
+      "duration": 0.9166666666666666,
+      "moving": 3
+    },
+    {
+      "name": "Detective Read",
+      "duration": 2.0416666666666665,
+      "moving": 13
+    },
+    {
+      "name": "Detective Rest",
+      "duration": 5.708333333333333,
+      "moving": 7
+    },
+    {
+      "name": "Detective Result Fail",
+      "duration": 1.375,
+      "moving": 4
+    },
+    {
+      "name": "Detective Result Pass",
+      "duration": 1.2916666666666667,
+      "moving": 2
+    },
+    {
+      "name": "Detective Wait",
+      "duration": 4.5,
+      "moving": 7
+    },
+    {
+      "name": "Overview Check",
+      "duration": 1.5,
+      "moving": 6
+    },
+    {
+      "name": "Overview Present",
+      "duration": 1.5,
+      "moving": 6
+    },
+    {
+      "name": "Overview Rest",
+      "duration": 5.416666666666667,
+      "moving": 7
+    },
+    {
+      "name": "Overview Select",
+      "duration": 1.0833333333333333,
+      "moving": 3
+    },
+    {
+      "name": "Studio Draft",
+      "duration": 1.9166666666666667,
+      "moving": 4
+    },
+    {
+      "name": "Studio Evidence",
+      "duration": 1.4583333333333333,
+      "moving": 10
+    },
+    {
+      "name": "Studio Inspect",
+      "duration": 1.5833333333333333,
+      "moving": 8
+    },
+    {
+      "name": "Studio Prepare",
+      "duration": 2.1666666666666665,
+      "moving": 4
+    },
+    {
+      "name": "Studio Read",
+      "duration": 1.75,
+      "moving": 6
+    },
+    {
+      "name": "Studio Ready",
+      "duration": 1.125,
+      "moving": 1
+    },
+    {
+      "name": "Studio Rest",
+      "duration": 5.5,
+      "moving": 10
+    },
+    {
+      "name": "Studio Result Fail",
+      "duration": 1.4583333333333333,
+      "moving": 6
+    },
+    {
+      "name": "Studio Result Pass",
+      "duration": 1.375,
+      "moving": 1
+    },
+    {
+      "name": "Studio Test",
+      "duration": 1.4166666666666667,
+      "moving": 4
+    },
+    {
+      "name": "Studio Verify",
+      "duration": 1.7916666666666667,
+      "moving": 4
+    },
+    {
+      "name": "Studio Wait",
+      "duration": 4.791666666666667,
+      "moving": 9
+    }
+  ]
+}

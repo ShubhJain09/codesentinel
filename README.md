@@ -2,193 +2,120 @@
 
 # CodeSentinel
 
-**Catch the risky line before it ships.**
+**Catch the risk before merge.**
 
-A developer-focused pull-request security review prototype.
+Pre-merge security review for developers.
 
-![CodeSentinel](screenshots/final/home-1440-dark.png)
-
-![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square)
-![Tests](https://img.shields.io/badge/Tests-17%2F17_passing-22C55E?style=flat-square)
-![Status](https://img.shields.io/badge/Status-Prototype-EAB308?style=flat-square)
+[Public site](https://codesentinel.pages.dev)
 
 </div>
 
-## Overview
+![CodeSentinel homepage with the original 3D Code Detective and sample pull-request review](docs/assets/homepage.webp)
 
-CodeSentinel explores a simpler approach to identifying
-and reviewing security issues before code is merged.
+## V2.1 frontend milestone
 
-Highlight, the latest prototype, focuses on making security
-findings understandable, actionable and easy to investigate
-through a developer-oriented interface.
+A scan can point to a risky line. The reviewer still needs to know what matched, which revision was checked, and what to do with the result. CodeSentinel puts that evidence, context, and review decision in one workspace.
 
-This version represents our first-month project milestone.
+> Deterministic scanners detect. AI investigates and assists. Developers decide.
 
-## Project Details
+The public deployment includes demo onboarding and Studio. The V2.1 release candidate shown here adds an expanded Studio character stage, character motion controls, and a Detective evidence link.
 
-| Field | Details |
+| Area | Available in V2.1 |
 | --- | --- |
-| Project ID | PST_PD_143 |
-| Group | G385 |
-| Track | Product Development |
-| Institution | Polaris School of Technology |
-| Mentor | Biplove |
-| Team | Shubh Abhay Mohta, Harshvardhan Rajpurohit |
-| Current Prototype | Highlight |
+| **Security workspace** | Workspace Overview, sample repositories and pull requests, branch and source browsing, scan history and reports, rule catalog, filters, and redacted export. |
+| **Finding investigation** | Line-level evidence, rule provenance, revision context, review history, and decisions with a required rationale for accepted risk. |
+| **Code Detective** | Browser-local demonstration conversations, evidence references, proposed changes, and approval before a proposal is opened in Studio. Responses are simulated. |
+| **Studio** | File explorer, editable working copy, syntax highlighting, diffs, checkpoints, proposal review, and simulated terminal and test controls. The browser scanner checks the local text separately. |
+| **Accounts and administration** | Demonstration sign-in and onboarding, personal and sample workspaces, organizations and teams, profile and settings, integration previews, and Admin and Owner interfaces. Identity, access, and provider operations are simulated. |
 
-## Features
+## Product preview
 
-- Interactive pull-request security demonstration
-- Five browser-based security detection rules
-- Line-level evidence highlighting
-- Guided security scanning workflow
-- Detailed vulnerability investigation
-- Suggested remediation approaches
-- Finding review decisions
-- Browser-local persistence
-- Responsive light and dark interfaces
-- Distinct outcomes for findings, no matches and failed scans
+### Workspace Overview
 
-## Product Preview
+![V2.1 Overview with findings history, sample repositories, and the Code Detective panel](docs/assets/overview.webp)
 
-### Developer Workspace
+### Finding investigation
 
-![Workspace](screenshots/final/workspace-home-1440.png)
+![Finding detail with the matched source line, scanner rule, and developer review controls](docs/assets/finding.webp)
 
-### Vulnerability Investigation
+### Code Detective
 
-![Finding](screenshots/final/finding-1440-dark.png)
+![Fixture-backed Detective conversation with attached evidence and the original 3D magnifier](docs/assets/detective.webp)
 
-### New Scan
+### Studio
 
-![New Scan](screenshots/final/new-scan-1440.png)
+![Studio with the file explorer, local code editor, and expanded 3D assistant stage](docs/assets/studio.webp)
 
-### Scan Report
+## Interactive character
 
-![Report](screenshots/final/report-1440.png)
+The homepage and workspace use the original Code Detective rig with separate, optimized GLB sets. Each set has Ultra, Balanced, and Efficient variants. The workspace adds authored animation clips and a wrist-mounted tablet. Login, Overview, Detective, and Studio each use their own choreography and respond to the relevant UI events.
 
-## Technology Stack
+Three.js selects a quality tier from device and connection hints. The renderer adjusts resolution based on frame timing, can switch to a lighter model, and suspends work when the character is offscreen or the tab is hidden. Reduced-motion and WebGL fallback paths keep the interface usable. [Character assets and build tools](docs/character-assets.md)
 
-| Technology | Purpose |
+## Architecture and stack
+
+| Layer | Implementation |
 | --- | --- |
-| React | Application interface |
-| TypeScript | Type-safe application logic |
-| Vite | Development and production builds |
-| Vitest | Automated testing |
-| React Router | Application navigation |
-| Radix UI | Interactive interface primitives |
-| Motion | Interface animations |
-| CSS | Responsive design and styling |
+| Application and routes | React 19, TypeScript, React Router, Vite, scoped CSS, Radix UI primitives, and Motion |
+| Scan and review | Local rule evaluator and evidence projection in `src/lib/`, sample data in `src/data/`, and browser-local reports and review state |
+| Workspace services | Local demonstration adapters in `src/app/demo/` for identity, integrations, working copies, and environment state |
+| Character | Three.js, GLB, KTX2/Basis textures, Meshopt, and a shared adaptive quality controller |
+| Verification | Vitest, Node’s test runner for engineering contracts, Playwright with Chrome, and automated axe checks |
 
-## Getting Started
+## Run locally
 
-Clone the repository:
+Use **Node.js 24** and npm. Once the V2.1 release branch is published, clone it and start Vite.
 
 ```bash
-git clone https://github.com/ShubhJain09/codesentinel.git
+git clone --branch release/v2.1-frontend https://github.com/ShubhJain09/codesentinel.git
 cd codesentinel
 ```
 
-Install dependencies:
-
 ```bash
 npm ci
+npm run dev -- --host 127.0.0.1
 ```
 
-Start the development server:
+Open [localhost:5190](http://127.0.0.1:5190/). Select **Explore sample workspace** from sign-in or open [the sample workspace](http://127.0.0.1:5190/app/sample). To try onboarding, use the fictional account details provided under **Demo credentials**.
 
 ```bash
-npm run dev
+npm run build
+npm run preview -- --host 127.0.0.1
 ```
 
-Open http://localhost:5190 in your browser,
-or use the URL displayed in your terminal.
+The production build is in `dist/`. The preview listens on [localhost:5191](http://127.0.0.1:5191/).
 
-## Verification
+### Tests
+
+Install Google Chrome for the Playwright suite. Start the development server in a separate terminal, or let Playwright start it.
 
 ```bash
 npm run typecheck
 npm test
-npm run build
+node --test design/workspace/phase-6b/contracts/checks.mjs
+npm run test:browser -- --workers=1
 ```
 
-Latest local verification:
+The release candidate passed 51 application tests, 56 engineering contract checks, and 59 Chromium browser tests.
 
-- TypeScript checks passed
-- 17 automated tests passed
-- Production build completed successfully
-- npm reported zero dependency vulnerabilities
+To test the production preview, run `CS_TEST_ORIGIN=http://127.0.0.1:5191 npm run test:browser -- --workers=1` while it is running.
 
-The tests cover positive and negative rule matches,
-sample pull requests, secret-evidence redaction,
-repeatability, scan failures and highlight precision.
+## Security and implementation status
 
-## Project Structure
+The working scanner evaluates configured rules against the supplied sample or local text. It distinguishes matches, no matches, and failed scans. Findings and exports use redacted evidence, and accepted-risk decisions retain the reviewer’s reason. A no-match outcome applies to the checked input and rules.
 
-```text
-codesentinel/
-├── public/
-├── screenshots/
-├── src/
-│   ├── app/
-│   ├── components/
-│   ├── data/
-│   ├── lib/
-│   ├── site/
-│   ├── styles/
-│   └── main.tsx
-├── package.json
-├── package-lock.json
-├── tsconfig.json
-└── vite.config.ts
-```
-
-## Project Evolution
-
-| Version | Description |
-| --- | --- |
-| [Original prototype](../../tree/prototype-v1) | Earlier implementation with Semgrep, authentication and webhook processing |
-| Highlight | Latest design and usability prototype demonstrated in the first-month milestone |
-
-The original implementation is preserved on the
-`prototype-v1` branch for reference and future integration.
-
-## Current Limitations
-
-Highlight is a working frontend-focused prototype,
-not a production-ready security platform.
-
-- Detection runs locally using five pattern-based rules.
-- Pull requests and repository data are controlled examples.
-- Live GitHub integration and Semgrep are not connected
-  to the Highlight interface yet.
-- Review decisions are stored locally in the browser.
-- Authentication and several workspace sections remain
-  outside the current prototype scope.
-- No configured rule matching does not guarantee secure code.
+V2.1 is a frontend milestone. Authentication, GitHub operations, AI responses, and Studio execution controls use browser-local demonstrations. Production authentication, verified Semgrep execution, live AI requests, and isolated code execution remain future integrations.
 
 ## Roadmap
 
-- [x] Initial project architecture
-- [x] Earlier static-analysis implementation
-- [x] Developer workspace redesign
-- [x] Interactive security review prototype
-- [x] Automated prototype scanner tests
-- [ ] Integrate Semgrep with Highlight
-- [ ] Connect real GitHub pull requests
-- [ ] Implement backend persistence and authentication
-- [ ] Expand security detection coverage
-- [ ] Continue accessibility and integration testing
+1. Add server-side identity, tenant authorization, and durable scan and review records.
+2. Connect a read-only GitHub App and a verified Semgrep runner.
+3. Evaluate evidence-linked AI assistance and isolated Studio execution with explicit approval boundaries.
+4. Expand physical-device, browser, and assistive-technology coverage.
 
----
+## Team
 
-<div align="center">
+- **Shubh Abhay Mohta** — prototype implementation and engineering checkpoints recorded in Git.
+- **Harshvardhan Rajpurohit** — documentation maintenance recorded in Git.
 
-**CodeSentinel — Security before merge.**
-
-Polaris School of Technology · Group G385
-
-</div>
+Both are members of the CodeSentinel project team.

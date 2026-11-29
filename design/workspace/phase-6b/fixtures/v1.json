@@ -1,0 +1,1170 @@
+{
+  "anonymous-session": {
+    "contract": "SessionResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "state": "anonymous"
+      }
+    },
+    "httpStatus": 200
+  },
+  "session": {
+    "contract": "SessionResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "state": "authenticated",
+        "actor": {
+          "id": "live_000000000000000000000002",
+          "displayName": "Fixture reviewer"
+        },
+        "workspaces": [
+          {
+            "id": "live_000000000000000000000003",
+            "name": "Contract fixtures",
+            "capabilities": {
+              "canReadSource": true,
+              "canRunScan": true,
+              "canReview": true,
+              "canManageIntegration": false
+            }
+          }
+        ]
+      }
+    },
+    "httpStatus": 200
+  },
+  "workspace": {
+    "contract": "WorkspaceResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "id": "live_000000000000000000000003",
+        "name": "Contract fixtures",
+        "capabilities": {
+          "canReadSource": true,
+          "canRunScan": true,
+          "canReview": true,
+          "canManageIntegration": false
+        }
+      }
+    },
+    "httpStatus": 200
+  },
+  "repository": {
+    "contract": "RepositoryResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "id": "live_000000000000000000000001",
+        "workspaceId": "live_000000000000000000000003",
+        "provider": "github",
+        "fullName": "example/fixture-app",
+        "connection": {
+          "state": "connected",
+          "installationId": "live_000000000000000000000011"
+        }
+      }
+    },
+    "httpStatus": 200
+  },
+  "disconnected-repository": {
+    "contract": "RepositoryResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "id": "live_000000000000000000000001",
+        "workspaceId": "live_000000000000000000000003",
+        "provider": "github",
+        "fullName": "example/fixture-app",
+        "connection": {
+          "state": "disconnected"
+        }
+      }
+    },
+    "httpStatus": 200
+  },
+  "repositories": {
+    "contract": "RepositoriesResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "items": [
+          {
+            "id": "live_000000000000000000000001",
+            "workspaceId": "live_000000000000000000000003",
+            "provider": "github",
+            "fullName": "example/fixture-app",
+            "connection": {
+              "state": "connected",
+              "installationId": "live_000000000000000000000011"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "httpStatus": 200
+  },
+  "pull-request": {
+    "contract": "PullRequestResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "target": {
+          "repositoryId": "live_000000000000000000000001",
+          "pullNumber": 12,
+          "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "comparisonBaseSha": "cccccccccccccccccccccccccccccccccccccccc"
+        },
+        "title": "Update demo configuration",
+        "state": "open",
+        "updatedAt": "2026-11-28T08:00:00.000Z"
+      }
+    },
+    "httpStatus": 200
+  },
+  "pull-requests": {
+    "contract": "PullRequestsResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "items": [
+          {
+            "target": {
+              "repositoryId": "live_000000000000000000000001",
+              "pullNumber": 12,
+              "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "comparisonBaseSha": "cccccccccccccccccccccccccccccccccccccccc"
+            },
+            "title": "Update demo configuration",
+            "state": "open",
+            "updatedAt": "2026-11-28T08:00:00.000Z"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "httpStatus": 200
+  },
+  "github-integration": {
+    "contract": "GitHubIntegrationResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "provider": "github",
+        "workspaceId": "live_000000000000000000000003",
+        "state": "connected",
+        "installationId": "live_000000000000000000000011",
+        "owner": "example"
+      }
+    },
+    "httpStatus": 200
+  },
+  "github-disconnected": {
+    "contract": "GitHubIntegrationResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "provider": "github",
+        "workspaceId": "live_000000000000000000000003",
+        "state": "disconnected"
+      }
+    },
+    "httpStatus": 200
+  },
+  "scan-intent": {
+    "contract": "StartScanRequest",
+    "value": {
+      "version": 1,
+      "target": {
+        "repositoryId": "live_000000000000000000000001",
+        "pullNumber": 12,
+        "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "comparisonBaseSha": "cccccccccccccccccccccccccccccccccccccccc"
+      }
+    }
+  },
+  "queued": {
+    "contract": "ScanResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "id": "live_000000000000000000000004",
+        "workspaceId": "live_000000000000000000000003",
+        "target": {
+          "repositoryId": "live_000000000000000000000001",
+          "pullNumber": 12,
+          "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "comparisonBaseSha": "cccccccccccccccccccccccccccccccccccccccc"
+        },
+        "engine": {
+          "kind": "semgrep_python",
+          "version": "0.0.0-fixture",
+          "rulesetId": "fixture-policy",
+          "rulesetVersion": "1",
+          "rulesetDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "attributionPolicy": "changed-files-added-first-v1"
+        },
+        "createdAt": "2026-11-28T08:00:00.000Z",
+        "updatedAt": "2026-11-28T08:00:00.000Z",
+        "state": "queued"
+      }
+    },
+    "httpStatus": 202
+  },
+  "findings-scan": {
+    "contract": "ScanResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "id": "live_000000000000000000000004",
+        "workspaceId": "live_000000000000000000000003",
+        "target": {
+          "repositoryId": "live_000000000000000000000001",
+          "pullNumber": 12,
+          "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "comparisonBaseSha": "cccccccccccccccccccccccccccccccccccccccc"
+        },
+        "engine": {
+          "kind": "semgrep_python",
+          "version": "0.0.0-fixture",
+          "rulesetId": "fixture-policy",
+          "rulesetVersion": "1",
+          "rulesetDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "attributionPolicy": "changed-files-added-first-v1"
+        },
+        "createdAt": "2026-11-28T08:00:00.000Z",
+        "updatedAt": "2026-11-28T08:00:04.000Z",
+        "finishedAt": "2026-11-28T08:00:04.000Z",
+        "state": "completed",
+        "diffId": "live_000000000000000000000005",
+        "coverage": {
+          "scope": "changed_files",
+          "completeness": "complete",
+          "filesChecked": 1,
+          "omissions": []
+        },
+        "outcome": {
+          "kind": "findings",
+          "addedLineCount": 2,
+          "otherLineCount": 1
+        }
+      }
+    },
+    "httpStatus": 200
+  },
+  "no-match": {
+    "contract": "ScanResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "id": "live_000000000000000000000004",
+        "workspaceId": "live_000000000000000000000003",
+        "target": {
+          "repositoryId": "live_000000000000000000000001",
+          "pullNumber": 12,
+          "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "comparisonBaseSha": "cccccccccccccccccccccccccccccccccccccccc"
+        },
+        "engine": {
+          "kind": "semgrep_python",
+          "version": "0.0.0-fixture",
+          "rulesetId": "fixture-policy",
+          "rulesetVersion": "1",
+          "rulesetDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "attributionPolicy": "changed-files-added-first-v1"
+        },
+        "createdAt": "2026-11-28T08:00:00.000Z",
+        "updatedAt": "2026-11-28T08:00:04.000Z",
+        "finishedAt": "2026-11-28T08:00:04.000Z",
+        "state": "completed",
+        "diffId": "live_000000000000000000000005",
+        "coverage": {
+          "scope": "changed_files",
+          "completeness": "complete",
+          "filesChecked": 1,
+          "omissions": []
+        },
+        "outcome": {
+          "kind": "no_match"
+        }
+      }
+    },
+    "httpStatus": 200
+  },
+  "partial-no-match": {
+    "contract": "ScanResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "id": "live_000000000000000000000004",
+        "workspaceId": "live_000000000000000000000003",
+        "target": {
+          "repositoryId": "live_000000000000000000000001",
+          "pullNumber": 12,
+          "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "comparisonBaseSha": "cccccccccccccccccccccccccccccccccccccccc"
+        },
+        "engine": {
+          "kind": "semgrep_python",
+          "version": "0.0.0-fixture",
+          "rulesetId": "fixture-policy",
+          "rulesetVersion": "1",
+          "rulesetDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "attributionPolicy": "changed-files-added-first-v1"
+        },
+        "createdAt": "2026-11-28T08:00:00.000Z",
+        "updatedAt": "2026-11-28T08:00:04.000Z",
+        "finishedAt": "2026-11-28T08:00:04.000Z",
+        "state": "completed",
+        "diffId": "live_000000000000000000000005",
+        "coverage": {
+          "scope": "changed_files",
+          "completeness": "partial",
+          "filesChecked": 1,
+          "omissions": [
+            {
+              "reason": "unsupported_language",
+              "files": 1
+            }
+          ]
+        },
+        "outcome": {
+          "kind": "no_match"
+        }
+      }
+    },
+    "httpStatus": 200
+  },
+  "unsupported-scope": {
+    "contract": "ScanResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "id": "live_000000000000000000000004",
+        "workspaceId": "live_000000000000000000000003",
+        "target": {
+          "repositoryId": "live_000000000000000000000001",
+          "pullNumber": 12,
+          "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "comparisonBaseSha": "cccccccccccccccccccccccccccccccccccccccc"
+        },
+        "engine": {
+          "kind": "semgrep_python",
+          "version": "0.0.0-fixture",
+          "rulesetId": "fixture-policy",
+          "rulesetVersion": "1",
+          "rulesetDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "attributionPolicy": "changed-files-added-first-v1"
+        },
+        "createdAt": "2026-11-28T08:00:00.000Z",
+        "updatedAt": "2026-11-28T08:00:04.000Z",
+        "finishedAt": "2026-11-28T08:00:04.000Z",
+        "state": "completed",
+        "coverage": {
+          "scope": "changed_files",
+          "completeness": "unsupported",
+          "filesChecked": 0,
+          "reason": "no_eligible_changes",
+          "omissions": [
+            {
+              "reason": "binary",
+              "files": 1
+            }
+          ]
+        },
+        "outcome": {
+          "kind": "unsupported_scope"
+        }
+      }
+    },
+    "httpStatus": 200
+  },
+  "unsupported-empty": {
+    "contract": "ScanResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "id": "live_000000000000000000000004",
+        "workspaceId": "live_000000000000000000000003",
+        "target": {
+          "repositoryId": "live_000000000000000000000001",
+          "pullNumber": 12,
+          "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "comparisonBaseSha": "cccccccccccccccccccccccccccccccccccccccc"
+        },
+        "engine": {
+          "kind": "semgrep_python",
+          "version": "0.0.0-fixture",
+          "rulesetId": "fixture-policy",
+          "rulesetVersion": "1",
+          "rulesetDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "attributionPolicy": "changed-files-added-first-v1"
+        },
+        "createdAt": "2026-11-28T08:00:00.000Z",
+        "updatedAt": "2026-11-28T08:00:04.000Z",
+        "finishedAt": "2026-11-28T08:00:04.000Z",
+        "state": "completed",
+        "coverage": {
+          "scope": "changed_files",
+          "completeness": "unsupported",
+          "filesChecked": 0,
+          "reason": "no_changed_files",
+          "omissions": []
+        },
+        "outcome": {
+          "kind": "unsupported_scope"
+        }
+      }
+    },
+    "httpStatus": 200
+  },
+  "failed": {
+    "contract": "ScanResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "id": "live_000000000000000000000004",
+        "workspaceId": "live_000000000000000000000003",
+        "target": {
+          "repositoryId": "live_000000000000000000000001",
+          "pullNumber": 12,
+          "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "comparisonBaseSha": "cccccccccccccccccccccccccccccccccccccccc"
+        },
+        "engine": {
+          "kind": "semgrep_python",
+          "version": "0.0.0-fixture",
+          "rulesetId": "fixture-policy",
+          "rulesetVersion": "1",
+          "rulesetDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "attributionPolicy": "changed-files-added-first-v1"
+        },
+        "createdAt": "2026-11-28T08:00:00.000Z",
+        "updatedAt": "2026-11-28T08:00:04.000Z",
+        "finishedAt": "2026-11-28T08:00:04.000Z",
+        "state": "failed",
+        "failure": {
+          "code": "engine_failed",
+          "retryable": false
+        }
+      }
+    },
+    "httpStatus": 200
+  },
+  "timed-out": {
+    "contract": "ScanResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "id": "live_000000000000000000000004",
+        "workspaceId": "live_000000000000000000000003",
+        "target": {
+          "repositoryId": "live_000000000000000000000001",
+          "pullNumber": 12,
+          "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "comparisonBaseSha": "cccccccccccccccccccccccccccccccccccccccc"
+        },
+        "engine": {
+          "kind": "semgrep_python",
+          "version": "0.0.0-fixture",
+          "rulesetId": "fixture-policy",
+          "rulesetVersion": "1",
+          "rulesetDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "attributionPolicy": "changed-files-added-first-v1"
+        },
+        "createdAt": "2026-11-28T08:00:00.000Z",
+        "updatedAt": "2026-11-28T08:00:04.000Z",
+        "finishedAt": "2026-11-28T08:00:04.000Z",
+        "state": "timed_out",
+        "failure": {
+          "code": "engine_deadline",
+          "retryable": true
+        }
+      }
+    },
+    "httpStatus": 200
+  },
+  "cancelled": {
+    "contract": "ScanResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "id": "live_000000000000000000000004",
+        "workspaceId": "live_000000000000000000000003",
+        "target": {
+          "repositoryId": "live_000000000000000000000001",
+          "pullNumber": 12,
+          "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "comparisonBaseSha": "cccccccccccccccccccccccccccccccccccccccc"
+        },
+        "engine": {
+          "kind": "semgrep_python",
+          "version": "0.0.0-fixture",
+          "rulesetId": "fixture-policy",
+          "rulesetVersion": "1",
+          "rulesetDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "attributionPolicy": "changed-files-added-first-v1"
+        },
+        "createdAt": "2026-11-28T08:00:00.000Z",
+        "updatedAt": "2026-11-28T08:00:04.000Z",
+        "finishedAt": "2026-11-28T08:00:04.000Z",
+        "state": "cancelled"
+      }
+    },
+    "httpStatus": 200
+  },
+  "scans": {
+    "contract": "ScansResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "items": [
+          {
+            "id": "live_000000000000000000000004",
+            "workspaceId": "live_000000000000000000000003",
+            "target": {
+              "repositoryId": "live_000000000000000000000001",
+              "pullNumber": 12,
+              "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "comparisonBaseSha": "cccccccccccccccccccccccccccccccccccccccc"
+            },
+            "engine": {
+              "kind": "semgrep_python",
+              "version": "0.0.0-fixture",
+              "rulesetId": "fixture-policy",
+              "rulesetVersion": "1",
+              "rulesetDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "attributionPolicy": "changed-files-added-first-v1"
+            },
+            "createdAt": "2026-11-28T08:00:00.000Z",
+            "updatedAt": "2026-11-28T08:00:04.000Z",
+            "finishedAt": "2026-11-28T08:00:04.000Z",
+            "state": "completed",
+            "diffId": "live_000000000000000000000005",
+            "coverage": {
+              "scope": "changed_files",
+              "completeness": "complete",
+              "filesChecked": 1,
+              "omissions": []
+            },
+            "outcome": {
+              "kind": "findings",
+              "addedLineCount": 2,
+              "otherLineCount": 1
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "httpStatus": 200
+  },
+  "findings-with-shared-line": {
+    "contract": "FindingsResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "items": [
+          {
+            "id": "live_000000000000000000000009",
+            "scanId": "live_000000000000000000000004",
+            "target": {
+              "repositoryId": "live_000000000000000000000001",
+              "pullNumber": 12,
+              "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "comparisonBaseSha": "cccccccccccccccccccccccccccccccccccccccc"
+            },
+            "severity": "medium",
+            "rule": {
+              "id": "fixture.sensitive-setting",
+              "version": "1",
+              "title": "Sensitive configuration literal",
+              "language": "python"
+            },
+            "attribution": "added_line",
+            "location": {
+              "diffId": "live_000000000000000000000005",
+              "fileId": "live_000000000000000000000006",
+              "hunkId": "live_000000000000000000000007",
+              "lineId": "live_000000000000000000000008",
+              "path": "app/config.py",
+              "side": "new",
+              "line": 12
+            },
+            "review": {
+              "status": "open",
+              "version": 0
+            }
+          },
+          {
+            "id": "live_00000000000000000000000a",
+            "scanId": "live_000000000000000000000004",
+            "target": {
+              "repositoryId": "live_000000000000000000000001",
+              "pullNumber": 12,
+              "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "comparisonBaseSha": "cccccccccccccccccccccccccccccccccccccccc"
+            },
+            "severity": "low",
+            "rule": {
+              "id": "fixture.configuration-default",
+              "version": "1",
+              "title": "Configuration default needs review",
+              "language": "python"
+            },
+            "attribution": "added_line",
+            "location": {
+              "diffId": "live_000000000000000000000005",
+              "fileId": "live_000000000000000000000006",
+              "hunkId": "live_000000000000000000000007",
+              "lineId": "live_000000000000000000000008",
+              "path": "app/config.py",
+              "side": "new",
+              "line": 12
+            },
+            "review": {
+              "status": "open",
+              "version": 0
+            }
+          },
+          {
+            "id": "live_000000000000000000000010",
+            "scanId": "live_000000000000000000000004",
+            "target": {
+              "repositoryId": "live_000000000000000000000001",
+              "pullNumber": 12,
+              "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "comparisonBaseSha": "cccccccccccccccccccccccccccccccccccccccc"
+            },
+            "severity": "medium",
+            "rule": {
+              "id": "fixture.context",
+              "version": "1",
+              "title": "Sensitive configuration literal",
+              "language": "python"
+            },
+            "attribution": "other_changed_file_line",
+            "location": {
+              "diffId": "live_000000000000000000000005",
+              "fileId": "live_000000000000000000000006",
+              "hunkId": "live_00000000000000000000000e",
+              "lineId": "live_00000000000000000000000f",
+              "path": "app/config.py",
+              "side": "new",
+              "line": 3
+            },
+            "review": {
+              "status": "open",
+              "version": 0
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "httpStatus": 200
+  },
+  "finding-a": {
+    "contract": "FindingResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "id": "live_000000000000000000000009",
+        "scanId": "live_000000000000000000000004",
+        "target": {
+          "repositoryId": "live_000000000000000000000001",
+          "pullNumber": 12,
+          "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "comparisonBaseSha": "cccccccccccccccccccccccccccccccccccccccc"
+        },
+        "severity": "medium",
+        "rule": {
+          "id": "fixture.sensitive-setting",
+          "version": "1",
+          "title": "Sensitive configuration literal",
+          "language": "python"
+        },
+        "attribution": "added_line",
+        "location": {
+          "diffId": "live_000000000000000000000005",
+          "fileId": "live_000000000000000000000006",
+          "hunkId": "live_000000000000000000000007",
+          "lineId": "live_000000000000000000000008",
+          "path": "app/config.py",
+          "side": "new",
+          "line": 12
+        },
+        "review": {
+          "status": "open",
+          "version": 0
+        },
+        "evidence": {
+          "displayText": "VALUE = \"••••••••\"",
+          "ranges": [
+            {
+              "start": 9,
+              "end": 17
+            }
+          ]
+        },
+        "explanation": "This contract example illustrates a display-only redacted value.",
+        "suggestion": {
+          "origin": "rule_catalog",
+          "explanation": "Read sensitive configuration through the existing secret provider."
+        }
+      }
+    },
+    "httpStatus": 200
+  },
+  "finding-b": {
+    "contract": "FindingResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "id": "live_00000000000000000000000a",
+        "scanId": "live_000000000000000000000004",
+        "target": {
+          "repositoryId": "live_000000000000000000000001",
+          "pullNumber": 12,
+          "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "comparisonBaseSha": "cccccccccccccccccccccccccccccccccccccccc"
+        },
+        "severity": "low",
+        "rule": {
+          "id": "fixture.configuration-default",
+          "version": "1",
+          "title": "Configuration default needs review",
+          "language": "python"
+        },
+        "attribution": "added_line",
+        "location": {
+          "diffId": "live_000000000000000000000005",
+          "fileId": "live_000000000000000000000006",
+          "hunkId": "live_000000000000000000000007",
+          "lineId": "live_000000000000000000000008",
+          "path": "app/config.py",
+          "side": "new",
+          "line": 12
+        },
+        "review": {
+          "status": "open",
+          "version": 0
+        },
+        "evidence": {
+          "displayText": "VALUE = \"••••••••\"",
+          "ranges": [
+            {
+              "start": 0,
+              "end": 5
+            }
+          ]
+        },
+        "explanation": "This contract example illustrates a display-only redacted value.",
+        "suggestion": {
+          "origin": "rule_catalog",
+          "explanation": "Read sensitive configuration through the existing secret provider."
+        }
+      }
+    },
+    "httpStatus": 200
+  },
+  "other-line-finding": {
+    "contract": "FindingResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "id": "live_000000000000000000000010",
+        "scanId": "live_000000000000000000000004",
+        "target": {
+          "repositoryId": "live_000000000000000000000001",
+          "pullNumber": 12,
+          "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "comparisonBaseSha": "cccccccccccccccccccccccccccccccccccccccc"
+        },
+        "severity": "medium",
+        "rule": {
+          "id": "fixture.context",
+          "version": "1",
+          "title": "Sensitive configuration literal",
+          "language": "python"
+        },
+        "attribution": "other_changed_file_line",
+        "location": {
+          "diffId": "live_000000000000000000000005",
+          "fileId": "live_000000000000000000000006",
+          "hunkId": "live_00000000000000000000000e",
+          "lineId": "live_00000000000000000000000f",
+          "path": "app/config.py",
+          "side": "new",
+          "line": 3
+        },
+        "review": {
+          "status": "open",
+          "version": 0
+        },
+        "evidence": {
+          "displayText": "CONFIGURATION = {}",
+          "ranges": []
+        },
+        "explanation": "This contract example illustrates a display-only redacted value.",
+        "suggestion": {
+          "origin": "rule_catalog",
+          "explanation": "Read sensitive configuration through the existing secret provider."
+        }
+      }
+    },
+    "httpStatus": 200
+  },
+  "file-diff": {
+    "contract": "FileDiffResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "diffId": "live_000000000000000000000005",
+        "scanId": "live_000000000000000000000004",
+        "target": {
+          "repositoryId": "live_000000000000000000000001",
+          "pullNumber": 12,
+          "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "comparisonBaseSha": "cccccccccccccccccccccccccccccccccccccccc"
+        },
+        "file": {
+          "id": "live_000000000000000000000006",
+          "path": "app/config.py",
+          "status": "modified",
+          "availability": {
+            "state": "available"
+          }
+        },
+        "hunks": {
+          "items": [
+            {
+              "id": "live_000000000000000000000007",
+              "kind": "patch",
+              "lines": [
+                {
+                  "id": "live_00000000000000000000000b",
+                  "kind": "context",
+                  "oldLine": 11,
+                  "newLine": 11,
+                  "displayText": "# Configuration"
+                },
+                {
+                  "id": "live_000000000000000000000008",
+                  "kind": "added",
+                  "oldLine": null,
+                  "newLine": 12,
+                  "displayText": "VALUE = \"••••••••\""
+                },
+                {
+                  "id": "live_00000000000000000000000d",
+                  "kind": "removed",
+                  "oldLine": 12,
+                  "newLine": null,
+                  "displayText": "# Previous value"
+                }
+              ]
+            },
+            {
+              "id": "live_00000000000000000000000e",
+              "kind": "head_context",
+              "lines": [
+                {
+                  "id": "live_00000000000000000000000f",
+                  "kind": "head_context",
+                  "oldLine": null,
+                  "newLine": 3,
+                  "displayText": "CONFIGURATION = {}"
+                }
+              ]
+            }
+          ],
+          "nextCursor": null
+        }
+      }
+    },
+    "httpStatus": 200
+  },
+  "diff-files": {
+    "contract": "DiffFilesResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "diffId": "live_000000000000000000000005",
+        "scanId": "live_000000000000000000000004",
+        "target": {
+          "repositoryId": "live_000000000000000000000001",
+          "pullNumber": 12,
+          "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "comparisonBaseSha": "cccccccccccccccccccccccccccccccccccccccc"
+        },
+        "files": {
+          "items": [
+            {
+              "id": "live_000000000000000000000006",
+              "path": "app/config.py",
+              "status": "modified",
+              "availability": {
+                "state": "available"
+              }
+            }
+          ],
+          "nextCursor": null
+        }
+      }
+    },
+    "httpStatus": 200
+  },
+  "finding-filters": {
+    "contract": "FindingQuery",
+    "value": {
+      "repositoryId": "live_000000000000000000000001",
+      "scanId": "live_000000000000000000000004",
+      "reviewStatus": "open",
+      "attribution": "added_line",
+      "limit": 25,
+      "sort": "severity"
+    }
+  },
+  "accepted-risk-intent": {
+    "contract": "CreateReviewRequest",
+    "value": {
+      "version": 1,
+      "status": "accepted_risk",
+      "expectedVersion": 0,
+      "reason": "The fixture value is documented as a public example."
+    }
+  },
+  "accepted-risk-event": {
+    "contract": "CreateReviewResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "id": "live_000000000000000000000012",
+        "occurrenceId": "live_000000000000000000000009",
+        "actor": {
+          "id": "live_000000000000000000000002",
+          "displayName": "Fixture reviewer"
+        },
+        "at": "2026-11-28T08:00:10.000Z",
+        "version": 1,
+        "status": "accepted_risk",
+        "reason": "The fixture value is documented as a public example."
+      }
+    },
+    "httpStatus": 201
+  },
+  "review-history": {
+    "contract": "ReviewHistoryResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "occurrenceId": "live_000000000000000000000009",
+        "current": {
+          "status": "accepted_risk",
+          "version": 1
+        },
+        "events": {
+          "items": [
+            {
+              "id": "live_000000000000000000000012",
+              "occurrenceId": "live_000000000000000000000009",
+              "actor": {
+                "id": "live_000000000000000000000002",
+                "displayName": "Fixture reviewer"
+              },
+              "at": "2026-11-28T08:00:10.000Z",
+              "version": 1,
+              "status": "accepted_risk",
+              "reason": "The fixture value is documented as a public example."
+            }
+          ],
+          "nextCursor": null
+        }
+      }
+    },
+    "httpStatus": 200
+  },
+  "version-conflict": {
+    "contract": "ErrorResponse",
+    "value": {
+      "version": 1,
+      "error": {
+        "requestId": "live_000000000000000000000013",
+        "code": "REVIEW_VERSION_CONFLICT",
+        "current": {
+          "status": "resolved",
+          "version": 2
+        }
+      }
+    },
+    "httpStatus": 409
+  },
+  "stale-revision": {
+    "contract": "ErrorResponse",
+    "value": {
+      "version": 1,
+      "error": {
+        "requestId": "live_000000000000000000000013",
+        "code": "REVISION_STALE",
+        "current": {
+          "repositoryId": "live_000000000000000000000001",
+          "pullNumber": 12,
+          "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "headSha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "comparisonBaseSha": "cccccccccccccccccccccccccccccccccccccccc"
+        }
+      }
+    },
+    "httpStatus": 409
+  },
+  "disconnected-start": {
+    "contract": "ErrorResponse",
+    "value": {
+      "version": 1,
+      "error": {
+        "requestId": "live_000000000000000000000013",
+        "code": "REPOSITORY_DISCONNECTED"
+      }
+    },
+    "httpStatus": 409
+  },
+  "expired-session": {
+    "contract": "ErrorResponse",
+    "value": {
+      "version": 1,
+      "error": {
+        "requestId": "live_000000000000000000000013",
+        "code": "SESSION_EXPIRED"
+      }
+    },
+    "httpStatus": 401
+  },
+  "denied": {
+    "contract": "ErrorResponse",
+    "value": {
+      "version": 1,
+      "error": {
+        "requestId": "live_000000000000000000000013",
+        "code": "ACCESS_DENIED"
+      }
+    },
+    "httpStatus": 403
+  },
+  "hidden-resource": {
+    "contract": "ErrorResponse",
+    "value": {
+      "version": 1,
+      "error": {
+        "requestId": "live_000000000000000000000013",
+        "code": "NOT_FOUND"
+      }
+    },
+    "httpStatus": 404
+  },
+  "idempotency-conflict": {
+    "contract": "ErrorResponse",
+    "value": {
+      "version": 1,
+      "error": {
+        "requestId": "live_000000000000000000000013",
+        "code": "IDEMPOTENCY_CONFLICT"
+      }
+    },
+    "httpStatus": 409
+  },
+  "limited": {
+    "contract": "ErrorResponse",
+    "value": {
+      "version": 1,
+      "error": {
+        "requestId": "live_000000000000000000000013",
+        "code": "RATE_LIMITED",
+        "retryAfterSeconds": 30
+      }
+    },
+    "httpStatus": 429
+  },
+  "revoked-repository": {
+    "contract": "RepositoryResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "id": "live_000000000000000000000001",
+        "workspaceId": "live_000000000000000000000003",
+        "provider": "github",
+        "fullName": "example/fixture-app",
+        "connection": {
+          "state": "revoked"
+        }
+      }
+    },
+    "httpStatus": 200
+  },
+  "other-line-only-scan": {
+    "contract": "ScanResponse",
+    "value": {
+      "version": 1,
+      "data": {
+        "id": "live_000000000000000000000004",
+        "workspaceId": "live_000000000000000000000003",
+        "target": {
+          "repositoryId": "live_000000000000000000000001",
+          "pullNumber": 12,
+          "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "comparisonBaseSha": "cccccccccccccccccccccccccccccccccccccccc"
+        },
+        "engine": {
+          "kind": "semgrep_python",
+          "version": "0.0.0-fixture",
+          "rulesetId": "fixture-policy",
+          "rulesetVersion": "1",
+          "rulesetDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "attributionPolicy": "changed-files-added-first-v1"
+        },
+        "createdAt": "2026-11-28T08:00:00.000Z",
+        "updatedAt": "2026-11-28T08:00:04.000Z",
+        "finishedAt": "2026-11-28T08:00:04.000Z",
+        "state": "completed",
+        "diffId": "live_000000000000000000000005",
+        "coverage": {
+          "scope": "changed_files",
+          "completeness": "complete",
+          "filesChecked": 1,
+          "omissions": []
+        },
+        "outcome": {
+          "kind": "findings",
+          "addedLineCount": 0,
+          "otherLineCount": 1
+        }
+      }
+    },
+    "httpStatus": 200
+  }
+}

@@ -1,0 +1,2474 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:codesentinel:workspace:api:v1",
+  "title": "CodeSentinel workspace wire contracts v1",
+  "$defs": {
+    "LiveId": {
+      "type": "string",
+      "pattern": "^(?:live_[A-Za-z0-9_-]{16,80})(?![\\s\\S])"
+    },
+    "Timestamp": {
+      "type": "string",
+      "pattern": "^(?:\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z)(?![\\s\\S])"
+    },
+    "Cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048,
+      "pattern": "^(?:[A-Za-z0-9_.~-]+)(?![\\s\\S])"
+    },
+    "IdempotencyKey": {
+      "type": "string",
+      "pattern": "^(?:[A-Za-z0-9_-]{16,128})(?![\\s\\S])"
+    },
+    "Severity": {
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+      ]
+    },
+    "Actor": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/LiveId"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        }
+      },
+      "required": [
+        "id",
+        "displayName"
+      ],
+      "additionalProperties": false
+    },
+    "Capabilities": {
+      "type": "object",
+      "properties": {
+        "canReadSource": {
+          "type": "boolean"
+        },
+        "canRunScan": {
+          "type": "boolean"
+        },
+        "canReview": {
+          "type": "boolean"
+        },
+        "canManageIntegration": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "canReadSource",
+        "canRunScan",
+        "canReview",
+        "canManageIntegration"
+      ],
+      "additionalProperties": false
+    },
+    "Workspace": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/LiveId"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "capabilities": {
+          "$ref": "#/$defs/Capabilities"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "capabilities"
+      ],
+      "additionalProperties": false
+    },
+    "Session": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "anonymous"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "authenticated"
+            },
+            "actor": {
+              "$ref": "#/$defs/Actor"
+            },
+            "workspaces": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Workspace"
+              },
+              "minItems": 0,
+              "maxItems": 100
+            }
+          },
+          "required": [
+            "state",
+            "actor",
+            "workspaces"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Repository": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/LiveId"
+        },
+        "workspaceId": {
+          "$ref": "#/$defs/LiveId"
+        },
+        "provider": {
+          "const": "github"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "connection": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "const": "connected"
+                },
+                "installationId": {
+                  "$ref": "#/$defs/LiveId"
+                }
+              },
+              "required": [
+                "state",
+                "installationId"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "enum": [
+                    "disconnected",
+                    "permission_required",
+                    "revoked"
+                  ]
+                }
+              },
+              "required": [
+                "state"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "workspaceId",
+        "provider",
+        "fullName",
+        "connection"
+      ],
+      "additionalProperties": false
+    },
+    "Revision": {
+      "type": "object",
+      "properties": {
+        "repositoryId": {
+          "$ref": "#/$defs/LiveId"
+        },
+        "pullNumber": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "baseSha": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40})(?![\\s\\S])"
+        },
+        "headSha": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40})(?![\\s\\S])"
+        },
+        "comparisonBaseSha": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40})(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "repositoryId",
+        "pullNumber",
+        "baseSha",
+        "headSha",
+        "comparisonBaseSha"
+      ],
+      "additionalProperties": false
+    },
+    "PullRequest": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/Revision"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "state": {
+          "enum": [
+            "open",
+            "closed",
+            "merged"
+          ]
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "target",
+        "title",
+        "state",
+        "updatedAt"
+      ],
+      "additionalProperties": false
+    },
+    "Engine": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "semgrep_python"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "rulesetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "rulesetVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "rulesetDigest": {
+          "type": "string",
+          "pattern": "^(?:sha256:[a-f0-9]{64})(?![\\s\\S])"
+        },
+        "attributionPolicy": {
+          "const": "changed-files-added-first-v1"
+        }
+      },
+      "required": [
+        "kind",
+        "version",
+        "rulesetId",
+        "rulesetVersion",
+        "rulesetDigest",
+        "attributionPolicy"
+      ],
+      "additionalProperties": false
+    },
+    "Rule": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "language": {
+          "const": "python"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "title",
+        "language"
+      ],
+      "additionalProperties": false
+    },
+    "Omission": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "enum": [
+            "unsupported_language",
+            "binary",
+            "deleted_file",
+            "unavailable_patch",
+            "size_limit",
+            "unavailable_source"
+          ]
+        },
+        "files": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "reason",
+        "files"
+      ],
+      "additionalProperties": false
+    },
+    "CheckedCoverage": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "scope": {
+              "const": "changed_files"
+            },
+            "completeness": {
+              "const": "complete"
+            },
+            "filesChecked": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "omissions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Omission"
+              },
+              "minItems": 0,
+              "maxItems": 0
+            }
+          },
+          "required": [
+            "scope",
+            "completeness",
+            "filesChecked",
+            "omissions"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "scope": {
+              "const": "changed_files"
+            },
+            "completeness": {
+              "const": "partial"
+            },
+            "filesChecked": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "omissions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Omission"
+              },
+              "minItems": 1,
+              "maxItems": 6
+            }
+          },
+          "required": [
+            "scope",
+            "completeness",
+            "filesChecked",
+            "omissions"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "UnsupportedCoverage": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "scope": {
+              "const": "changed_files"
+            },
+            "completeness": {
+              "const": "unsupported"
+            },
+            "filesChecked": {
+              "const": 0
+            },
+            "reason": {
+              "const": "no_changed_files"
+            },
+            "omissions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Omission"
+              },
+              "minItems": 0,
+              "maxItems": 0
+            }
+          },
+          "required": [
+            "scope",
+            "completeness",
+            "filesChecked",
+            "reason",
+            "omissions"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "scope": {
+              "const": "changed_files"
+            },
+            "completeness": {
+              "const": "unsupported"
+            },
+            "filesChecked": {
+              "const": 0
+            },
+            "reason": {
+              "const": "no_eligible_changes"
+            },
+            "omissions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Omission"
+              },
+              "minItems": 1,
+              "maxItems": 6
+            }
+          },
+          "required": [
+            "scope",
+            "completeness",
+            "filesChecked",
+            "reason",
+            "omissions"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Coverage": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CheckedCoverage"
+        },
+        {
+          "$ref": "#/$defs/UnsupportedCoverage"
+        }
+      ]
+    },
+    "CompletedResult": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "findings"
+            },
+            "addedLineCount": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "otherLineCount": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "kind",
+            "addedLineCount",
+            "otherLineCount"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "findings"
+            },
+            "addedLineCount": {
+              "const": 0
+            },
+            "otherLineCount": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "kind",
+            "addedLineCount",
+            "otherLineCount"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "no_match"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "StartScanRequest": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "target": {
+          "$ref": "#/$defs/Revision"
+        }
+      },
+      "required": [
+        "version",
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "Scan": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "workspaceId": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "target": {
+              "$ref": "#/$defs/Revision"
+            },
+            "engine": {
+              "$ref": "#/$defs/Engine"
+            },
+            "createdAt": {
+              "$ref": "#/$defs/Timestamp"
+            },
+            "updatedAt": {
+              "$ref": "#/$defs/Timestamp"
+            },
+            "state": {
+              "enum": [
+                "queued",
+                "fetching",
+                "scanning"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "workspaceId",
+            "target",
+            "engine",
+            "createdAt",
+            "updatedAt",
+            "state"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "workspaceId": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "target": {
+              "$ref": "#/$defs/Revision"
+            },
+            "engine": {
+              "$ref": "#/$defs/Engine"
+            },
+            "createdAt": {
+              "$ref": "#/$defs/Timestamp"
+            },
+            "updatedAt": {
+              "$ref": "#/$defs/Timestamp"
+            },
+            "state": {
+              "const": "completed"
+            },
+            "finishedAt": {
+              "$ref": "#/$defs/Timestamp"
+            },
+            "diffId": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "coverage": {
+              "$ref": "#/$defs/CheckedCoverage"
+            },
+            "outcome": {
+              "$ref": "#/$defs/CompletedResult"
+            }
+          },
+          "required": [
+            "id",
+            "workspaceId",
+            "target",
+            "engine",
+            "createdAt",
+            "updatedAt",
+            "state",
+            "finishedAt",
+            "diffId",
+            "coverage",
+            "outcome"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "diffId": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "id": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "workspaceId": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "target": {
+              "$ref": "#/$defs/Revision"
+            },
+            "engine": {
+              "$ref": "#/$defs/Engine"
+            },
+            "createdAt": {
+              "$ref": "#/$defs/Timestamp"
+            },
+            "updatedAt": {
+              "$ref": "#/$defs/Timestamp"
+            },
+            "state": {
+              "const": "completed"
+            },
+            "finishedAt": {
+              "$ref": "#/$defs/Timestamp"
+            },
+            "coverage": {
+              "$ref": "#/$defs/UnsupportedCoverage"
+            },
+            "outcome": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "unsupported_scope"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "workspaceId",
+            "target",
+            "engine",
+            "createdAt",
+            "updatedAt",
+            "state",
+            "finishedAt",
+            "coverage",
+            "outcome"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "workspaceId": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "target": {
+              "$ref": "#/$defs/Revision"
+            },
+            "engine": {
+              "$ref": "#/$defs/Engine"
+            },
+            "createdAt": {
+              "$ref": "#/$defs/Timestamp"
+            },
+            "updatedAt": {
+              "$ref": "#/$defs/Timestamp"
+            },
+            "state": {
+              "const": "failed"
+            },
+            "finishedAt": {
+              "$ref": "#/$defs/Timestamp"
+            },
+            "failure": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "enum": [
+                    "provider_fetch",
+                    "engine_unavailable",
+                    "engine_failed",
+                    "diff_unavailable",
+                    "snapshot_failed"
+                  ]
+                },
+                "retryable": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "code",
+                "retryable"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "workspaceId",
+            "target",
+            "engine",
+            "createdAt",
+            "updatedAt",
+            "state",
+            "finishedAt",
+            "failure"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "workspaceId": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "target": {
+              "$ref": "#/$defs/Revision"
+            },
+            "engine": {
+              "$ref": "#/$defs/Engine"
+            },
+            "createdAt": {
+              "$ref": "#/$defs/Timestamp"
+            },
+            "updatedAt": {
+              "$ref": "#/$defs/Timestamp"
+            },
+            "state": {
+              "const": "timed_out"
+            },
+            "finishedAt": {
+              "$ref": "#/$defs/Timestamp"
+            },
+            "failure": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "enum": [
+                    "fetch_deadline",
+                    "engine_deadline"
+                  ]
+                },
+                "retryable": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "code",
+                "retryable"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "workspaceId",
+            "target",
+            "engine",
+            "createdAt",
+            "updatedAt",
+            "state",
+            "finishedAt",
+            "failure"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "workspaceId": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "target": {
+              "$ref": "#/$defs/Revision"
+            },
+            "engine": {
+              "$ref": "#/$defs/Engine"
+            },
+            "createdAt": {
+              "$ref": "#/$defs/Timestamp"
+            },
+            "updatedAt": {
+              "$ref": "#/$defs/Timestamp"
+            },
+            "state": {
+              "const": "cancelled"
+            },
+            "finishedAt": {
+              "$ref": "#/$defs/Timestamp"
+            }
+          },
+          "required": [
+            "id",
+            "workspaceId",
+            "target",
+            "engine",
+            "createdAt",
+            "updatedAt",
+            "state",
+            "finishedAt"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "DisplayRange": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "additionalProperties": false
+    },
+    "EvidenceLocation": {
+      "type": "object",
+      "properties": {
+        "diffId": {
+          "$ref": "#/$defs/LiveId"
+        },
+        "fileId": {
+          "$ref": "#/$defs/LiveId"
+        },
+        "hunkId": {
+          "$ref": "#/$defs/LiveId"
+        },
+        "lineId": {
+          "$ref": "#/$defs/LiveId"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^(?:(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\\\\\r\\n\\u0000]+)(?![\\s\\S])"
+        },
+        "side": {
+          "enum": [
+            "old",
+            "new"
+          ]
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "diffId",
+        "fileId",
+        "hunkId",
+        "lineId",
+        "path",
+        "side",
+        "line"
+      ],
+      "additionalProperties": false
+    },
+    "RedactedEvidence": {
+      "type": "object",
+      "properties": {
+        "displayText": {
+          "type": "string",
+          "maxLength": 16384,
+          "pattern": "^(?:[^\\r\\n\\u0000]*)(?![\\s\\S])"
+        },
+        "ranges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DisplayRange"
+          },
+          "minItems": 0,
+          "maxItems": 16
+        }
+      },
+      "required": [
+        "displayText",
+        "ranges"
+      ],
+      "additionalProperties": false
+    },
+    "SuggestedRemediation": {
+      "type": "object",
+      "properties": {
+        "example": {
+          "type": "object",
+          "properties": {
+            "language": {
+              "const": "python"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            }
+          },
+          "required": [
+            "language",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "origin": {
+          "const": "rule_catalog"
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "origin",
+        "explanation"
+      ],
+      "additionalProperties": false
+    },
+    "ReviewState": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "open"
+            },
+            "version": {
+              "const": 0
+            }
+          },
+          "required": [
+            "status",
+            "version"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "open",
+                "in_review",
+                "resolved",
+                "accepted_risk"
+              ]
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "status",
+            "version"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "FindingSummary": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/LiveId"
+        },
+        "scanId": {
+          "$ref": "#/$defs/LiveId"
+        },
+        "target": {
+          "$ref": "#/$defs/Revision"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "rule": {
+          "$ref": "#/$defs/Rule"
+        },
+        "attribution": {
+          "enum": [
+            "added_line",
+            "other_changed_file_line"
+          ]
+        },
+        "location": {
+          "$ref": "#/$defs/EvidenceLocation"
+        },
+        "review": {
+          "$ref": "#/$defs/ReviewState"
+        }
+      },
+      "required": [
+        "id",
+        "scanId",
+        "target",
+        "severity",
+        "rule",
+        "attribution",
+        "location",
+        "review"
+      ],
+      "additionalProperties": false
+    },
+    "Finding": {
+      "type": "object",
+      "properties": {
+        "suggestion": {
+          "$ref": "#/$defs/SuggestedRemediation"
+        },
+        "id": {
+          "$ref": "#/$defs/LiveId"
+        },
+        "scanId": {
+          "$ref": "#/$defs/LiveId"
+        },
+        "target": {
+          "$ref": "#/$defs/Revision"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "rule": {
+          "$ref": "#/$defs/Rule"
+        },
+        "attribution": {
+          "enum": [
+            "added_line",
+            "other_changed_file_line"
+          ]
+        },
+        "location": {
+          "$ref": "#/$defs/EvidenceLocation"
+        },
+        "review": {
+          "$ref": "#/$defs/ReviewState"
+        },
+        "evidence": {
+          "$ref": "#/$defs/RedactedEvidence"
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "id",
+        "scanId",
+        "target",
+        "severity",
+        "rule",
+        "attribution",
+        "location",
+        "review",
+        "evidence",
+        "explanation"
+      ],
+      "additionalProperties": false
+    },
+    "DiffLine": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "kind": {
+              "const": "added"
+            },
+            "oldLine": {
+              "const": null
+            },
+            "newLine": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "displayText": {
+              "type": "string",
+              "maxLength": 16384,
+              "pattern": "^(?:[^\\r\\n\\u0000]*)(?![\\s\\S])"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "oldLine",
+            "newLine",
+            "displayText"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "kind": {
+              "const": "removed"
+            },
+            "oldLine": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "newLine": {
+              "const": null
+            },
+            "displayText": {
+              "type": "string",
+              "maxLength": 16384,
+              "pattern": "^(?:[^\\r\\n\\u0000]*)(?![\\s\\S])"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "oldLine",
+            "newLine",
+            "displayText"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "kind": {
+              "const": "context"
+            },
+            "oldLine": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "newLine": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "displayText": {
+              "type": "string",
+              "maxLength": 16384,
+              "pattern": "^(?:[^\\r\\n\\u0000]*)(?![\\s\\S])"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "oldLine",
+            "newLine",
+            "displayText"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "kind": {
+              "const": "head_context"
+            },
+            "oldLine": {
+              "const": null
+            },
+            "newLine": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "displayText": {
+              "type": "string",
+              "maxLength": 16384,
+              "pattern": "^(?:[^\\r\\n\\u0000]*)(?![\\s\\S])"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "oldLine",
+            "newLine",
+            "displayText"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "DiffHunk": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/LiveId"
+        },
+        "kind": {
+          "enum": [
+            "patch",
+            "head_context"
+          ]
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DiffLine"
+          },
+          "minItems": 1,
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "lines"
+      ],
+      "additionalProperties": false
+    },
+    "DiffFile": {
+      "type": "object",
+      "properties": {
+        "previousPath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^(?:(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\\\\\r\\n\\u0000]+)(?![\\s\\S])"
+        },
+        "id": {
+          "$ref": "#/$defs/LiveId"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^(?:(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\\\\\r\\n\\u0000]+)(?![\\s\\S])"
+        },
+        "status": {
+          "enum": [
+            "added",
+            "modified",
+            "renamed",
+            "deleted"
+          ]
+        },
+        "availability": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "const": "available"
+                }
+              },
+              "required": [
+                "state"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "const": "partial"
+                },
+                "reason": {
+                  "enum": [
+                    "truncated_patch",
+                    "size_limit"
+                  ]
+                }
+              },
+              "required": [
+                "state",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "const": "unavailable"
+                },
+                "reason": {
+                  "enum": [
+                    "binary",
+                    "source_unavailable",
+                    "patch_unavailable"
+                  ]
+                }
+              },
+              "required": [
+                "state",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "path",
+        "status",
+        "availability"
+      ],
+      "additionalProperties": false
+    },
+    "DiffFiles": {
+      "type": "object",
+      "properties": {
+        "diffId": {
+          "$ref": "#/$defs/LiveId"
+        },
+        "scanId": {
+          "$ref": "#/$defs/LiveId"
+        },
+        "target": {
+          "$ref": "#/$defs/Revision"
+        },
+        "files": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/DiffFile"
+              },
+              "minItems": 0,
+              "maxItems": 100
+            },
+            "nextCursor": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Cursor"
+                },
+                {
+                  "const": null
+                }
+              ]
+            }
+          },
+          "required": [
+            "items",
+            "nextCursor"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "diffId",
+        "scanId",
+        "target",
+        "files"
+      ],
+      "additionalProperties": false
+    },
+    "FileDiff": {
+      "type": "object",
+      "properties": {
+        "diffId": {
+          "$ref": "#/$defs/LiveId"
+        },
+        "scanId": {
+          "$ref": "#/$defs/LiveId"
+        },
+        "target": {
+          "$ref": "#/$defs/Revision"
+        },
+        "file": {
+          "$ref": "#/$defs/DiffFile"
+        },
+        "hunks": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/DiffHunk"
+              },
+              "minItems": 0,
+              "maxItems": 100
+            },
+            "nextCursor": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Cursor"
+                },
+                {
+                  "const": null
+                }
+              ]
+            }
+          },
+          "required": [
+            "items",
+            "nextCursor"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "diffId",
+        "scanId",
+        "target",
+        "file",
+        "hunks"
+      ],
+      "additionalProperties": false
+    },
+    "CreateReviewRequest": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": 1
+            },
+            "expectedVersion": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "status": {
+              "const": "accepted_risk"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 1000,
+              "pattern": "^(?:\\S(?:[\\s\\S]*\\S)?)(?![\\s\\S])"
+            }
+          },
+          "required": [
+            "version",
+            "expectedVersion",
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "pattern": "^(?:\\S(?:[\\s\\S]*\\S)?)(?![\\s\\S])"
+            },
+            "version": {
+              "const": 1
+            },
+            "expectedVersion": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "status": {
+              "enum": [
+                "open",
+                "in_review",
+                "resolved"
+              ]
+            }
+          },
+          "required": [
+            "version",
+            "expectedVersion",
+            "status"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ReviewEvent": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "occurrenceId": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "actor": {
+              "$ref": "#/$defs/Actor"
+            },
+            "at": {
+              "$ref": "#/$defs/Timestamp"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "status": {
+              "const": "accepted_risk"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 1000,
+              "pattern": "^(?:\\S(?:[\\s\\S]*\\S)?)(?![\\s\\S])"
+            }
+          },
+          "required": [
+            "id",
+            "occurrenceId",
+            "actor",
+            "at",
+            "version",
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "pattern": "^(?:\\S(?:[\\s\\S]*\\S)?)(?![\\s\\S])"
+            },
+            "id": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "occurrenceId": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "actor": {
+              "$ref": "#/$defs/Actor"
+            },
+            "at": {
+              "$ref": "#/$defs/Timestamp"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "status": {
+              "enum": [
+                "open",
+                "in_review",
+                "resolved"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "occurrenceId",
+            "actor",
+            "at",
+            "version",
+            "status"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ReviewHistory": {
+      "type": "object",
+      "properties": {
+        "occurrenceId": {
+          "$ref": "#/$defs/LiveId"
+        },
+        "current": {
+          "$ref": "#/$defs/ReviewState"
+        },
+        "events": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewEvent"
+              },
+              "minItems": 0,
+              "maxItems": 100
+            },
+            "nextCursor": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Cursor"
+                },
+                {
+                  "const": null
+                }
+              ]
+            }
+          },
+          "required": [
+            "items",
+            "nextCursor"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "occurrenceId",
+        "current",
+        "events"
+      ],
+      "additionalProperties": false
+    },
+    "GitHubIntegration": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "const": "github"
+            },
+            "workspaceId": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "state": {
+              "const": "connected"
+            },
+            "installationId": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "owner": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          "required": [
+            "provider",
+            "workspaceId",
+            "state",
+            "installationId",
+            "owner"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "const": "github"
+            },
+            "workspaceId": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "state": {
+              "enum": [
+                "disconnected",
+                "permission_required",
+                "revoked"
+              ]
+            }
+          },
+          "required": [
+            "provider",
+            "workspaceId",
+            "state"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "RepositoryQuery": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "$ref": "#/$defs/Cursor"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "q": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "connection": {
+          "enum": [
+            "connected",
+            "disconnected",
+            "permission_required",
+            "revoked"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "PullRequestQuery": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "$ref": "#/$defs/Cursor"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "q": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "state": {
+          "enum": [
+            "open",
+            "closed",
+            "merged"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "ScanQuery": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "$ref": "#/$defs/Cursor"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "repositoryId": {
+          "$ref": "#/$defs/LiveId"
+        },
+        "state": {
+          "enum": [
+            "queued",
+            "fetching",
+            "scanning",
+            "completed",
+            "failed",
+            "timed_out",
+            "cancelled"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "FindingQuery": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "$ref": "#/$defs/Cursor"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "q": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "repositoryId": {
+          "$ref": "#/$defs/LiveId"
+        },
+        "scanId": {
+          "$ref": "#/$defs/LiveId"
+        },
+        "fileId": {
+          "$ref": "#/$defs/LiveId"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "reviewStatus": {
+          "enum": [
+            "open",
+            "in_review",
+            "resolved",
+            "accepted_risk"
+          ]
+        },
+        "attribution": {
+          "enum": [
+            "added_line",
+            "other_changed_file_line"
+          ]
+        },
+        "sort": {
+          "enum": [
+            "newest",
+            "severity"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "PageQuery": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "$ref": "#/$defs/Cursor"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "FileDiffQuery": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "$ref": "#/$defs/Cursor"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "anchorLineId": {
+          "$ref": "#/$defs/LiveId"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "SafeError": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "requestId": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "code": {
+              "enum": [
+                "AUTHENTICATION_REQUIRED",
+                "SESSION_EXPIRED",
+                "ACCESS_DENIED",
+                "NOT_FOUND",
+                "INVALID_REQUEST",
+                "CURSOR_INVALID",
+                "UNSUPPORTED_TARGET",
+                "REPOSITORY_DISCONNECTED",
+                "IDEMPOTENCY_CONFLICT",
+                "SERVICE_UNAVAILABLE",
+                "INTERNAL"
+              ]
+            }
+          },
+          "required": [
+            "requestId",
+            "code"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "requestId": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "code": {
+              "const": "RATE_LIMITED"
+            },
+            "retryAfterSeconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400
+            }
+          },
+          "required": [
+            "requestId",
+            "code",
+            "retryAfterSeconds"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "requestId": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "code": {
+              "const": "REVIEW_VERSION_CONFLICT"
+            },
+            "current": {
+              "$ref": "#/$defs/ReviewState"
+            }
+          },
+          "required": [
+            "requestId",
+            "code",
+            "current"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "requestId": {
+              "$ref": "#/$defs/LiveId"
+            },
+            "code": {
+              "const": "REVISION_STALE"
+            },
+            "current": {
+              "$ref": "#/$defs/Revision"
+            }
+          },
+          "required": [
+            "requestId",
+            "code",
+            "current"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ErrorResponse": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "error": {
+          "$ref": "#/$defs/SafeError"
+        }
+      },
+      "required": [
+        "version",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    "SessionResponse": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "data": {
+          "$ref": "#/$defs/Session"
+        }
+      },
+      "required": [
+        "version",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "WorkspaceResponse": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "data": {
+          "$ref": "#/$defs/Workspace"
+        }
+      },
+      "required": [
+        "version",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "RepositoryResponse": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "data": {
+          "$ref": "#/$defs/Repository"
+        }
+      },
+      "required": [
+        "version",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "RepositoriesResponse": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Repository"
+              },
+              "minItems": 0,
+              "maxItems": 100
+            },
+            "nextCursor": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Cursor"
+                },
+                {
+                  "const": null
+                }
+              ]
+            }
+          },
+          "required": [
+            "items",
+            "nextCursor"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "version",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "PullRequestsResponse": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/PullRequest"
+              },
+              "minItems": 0,
+              "maxItems": 100
+            },
+            "nextCursor": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Cursor"
+                },
+                {
+                  "const": null
+                }
+              ]
+            }
+          },
+          "required": [
+            "items",
+            "nextCursor"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "version",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "PullRequestResponse": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "data": {
+          "$ref": "#/$defs/PullRequest"
+        }
+      },
+      "required": [
+        "version",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "ScanResponse": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "data": {
+          "$ref": "#/$defs/Scan"
+        }
+      },
+      "required": [
+        "version",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "ScansResponse": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Scan"
+              },
+              "minItems": 0,
+              "maxItems": 100
+            },
+            "nextCursor": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Cursor"
+                },
+                {
+                  "const": null
+                }
+              ]
+            }
+          },
+          "required": [
+            "items",
+            "nextCursor"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "version",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "FindingsResponse": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/FindingSummary"
+              },
+              "minItems": 0,
+              "maxItems": 100
+            },
+            "nextCursor": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Cursor"
+                },
+                {
+                  "const": null
+                }
+              ]
+            }
+          },
+          "required": [
+            "items",
+            "nextCursor"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "version",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "FindingResponse": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "data": {
+          "$ref": "#/$defs/Finding"
+        }
+      },
+      "required": [
+        "version",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "DiffFilesResponse": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "data": {
+          "$ref": "#/$defs/DiffFiles"
+        }
+      },
+      "required": [
+        "version",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "FileDiffResponse": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "data": {
+          "$ref": "#/$defs/FileDiff"
+        }
+      },
+      "required": [
+        "version",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "ReviewHistoryResponse": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "data": {
+          "$ref": "#/$defs/ReviewHistory"
+        }
+      },
+      "required": [
+        "version",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "CreateReviewResponse": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "data": {
+          "$ref": "#/$defs/ReviewEvent"
+        }
+      },
+      "required": [
+        "version",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "GitHubIntegrationResponse": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "data": {
+          "$ref": "#/$defs/GitHubIntegration"
+        }
+      },
+      "required": [
+        "version",
+        "data"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/IdempotencyKey"
+    },
+    {
+      "$ref": "#/$defs/StartScanRequest"
+    },
+    {
+      "$ref": "#/$defs/CreateReviewRequest"
+    },
+    {
+      "$ref": "#/$defs/RepositoryQuery"
+    },
+    {
+      "$ref": "#/$defs/PullRequestQuery"
+    },
+    {
+      "$ref": "#/$defs/ScanQuery"
+    },
+    {
+      "$ref": "#/$defs/FindingQuery"
+    },
+    {
+      "$ref": "#/$defs/PageQuery"
+    },
+    {
+      "$ref": "#/$defs/FileDiffQuery"
+    },
+    {
+      "$ref": "#/$defs/ErrorResponse"
+    },
+    {
+      "$ref": "#/$defs/SessionResponse"
+    },
+    {
+      "$ref": "#/$defs/WorkspaceResponse"
+    },
+    {
+      "$ref": "#/$defs/RepositoryResponse"
+    },
+    {
+      "$ref": "#/$defs/RepositoriesResponse"
+    },
+    {
+      "$ref": "#/$defs/PullRequestsResponse"
+    },
+    {
+      "$ref": "#/$defs/PullRequestResponse"
+    },
+    {
+      "$ref": "#/$defs/ScanResponse"
+    },
+    {
+      "$ref": "#/$defs/ScansResponse"
+    },
+    {
+      "$ref": "#/$defs/FindingsResponse"
+    },
+    {
+      "$ref": "#/$defs/FindingResponse"
+    },
+    {
+      "$ref": "#/$defs/DiffFilesResponse"
+    },
+    {
+      "$ref": "#/$defs/FileDiffResponse"
+    },
+    {
+      "$ref": "#/$defs/ReviewHistoryResponse"
+    },
+    {
+      "$ref": "#/$defs/CreateReviewResponse"
+    },
+    {
+      "$ref": "#/$defs/GitHubIntegrationResponse"
+    }
+  ]
+}
