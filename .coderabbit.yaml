@@ -1,0 +1,109 @@
+# yaml-language-server: $schema=https://www.coderabbit.ai/integrations/schema.v2.json
+tone_instructions: >-
+  Prioritize actionable correctness, security, accessibility and regression findings.
+  Cite the affected behavior and suggest a concrete fix or test.
+  Skip style-only feedback and issues already reported by CI.
+
+reviews:
+  profile: chill
+  # Keep the PR title and description human-written.
+  high_level_summary: true
+  high_level_summary_in_walkthrough: true
+  auto_title_placeholder: ""
+  sequence_diagrams: false
+  in_progress_fortune: false
+  poem: false
+  estimate_code_review_effort: false
+  assess_linked_issues: false
+  related_issues: false
+  related_prs: false
+  suggested_labels: false
+  auto_apply_labels: false
+  suggested_reviewers: false
+  auto_assign_reviewers: false
+  enable_prompt_for_ai_agents: false
+  auto_approvals:
+    enabled: false
+  finishing_touches:
+    unit_tests:
+      enabled: false
+    simplify:
+      enabled: false
+    autofix:
+      enabled: false
+    fix_ci:
+      enabled: false
+    resolve_merge_conflict:
+      enabled: false
+  pre_merge_checks:
+    title:
+      mode: "off"
+    description:
+      mode: "off"
+    issue_assessment:
+      mode: "off"
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    drafts: false
+    # The default branch (main) is included. Do not opt in other branches.
+    base_branches: []
+
+  path_filters:
+    - "!dist/**"
+    - "!**/*.glb"
+    - "!**/*.png"
+    - "!**/*.webp"
+
+  path_instructions:
+    - path: "src/lib/**"
+      instructions: >-
+        Check deterministic rule matching, severity, source offsets and stable evidence.
+        Trace secret redaction through persistence and exports.
+        Look for false positives and false negatives, and preserve the distinction
+        between findings, a completed scan with no matches, and a failed scan.
+    - path: "src/data/**"
+      instructions: >-
+        For rule changes, ask for representative matching and nonmatching cases.
+        Treat deliberately unsafe examples in sample fixtures as test data.
+        Flag real credentials, unsafe handling of fixture inputs, or patterns
+        that could cross from demonstrations into real application behavior.
+    - path: "src/app/{Finding.tsx,workspace/**,screens/{Findings,NewScan,ScanWorkspace,Scans,RepositoryDetail,PullRequest}.tsx}"
+      instructions: >-
+        Verify repository, revision, file and line provenance from scanner input
+        through finding display and exports. Keep scanner outcomes, coverage,
+        severity and human review decisions distinct. Check redaction and
+        accessible review controls wherever evidence is shown.
+    - path: "src/app/{Access.tsx,Shell.tsx,demo/**,screens/{Account,Auth,Detective,Studio}.tsx}"
+      instructions: >-
+        Check authentication and onboarding route boundaries, validated destinations,
+        workspace isolation, and session state. Treat local identities and
+        permissions as simulations. Flag unintended credential handling, provider
+        calls, repository writes, arbitrary host execution or weakening of
+        simulated sandbox boundaries.
+    - path: "{src/app/character/**,src/site/investigation/**,design/engineering/phase-7c1/scripts/**}"
+      instructions: >-
+        Check ownership and disposal of GPU resources, animation loops and event
+        listeners. Verify cancellation on navigation, offscreen suspension,
+        reduced motion, fallback behavior and adaptive quality transitions.
+        Flag regressions to the original marketing character or duplicated loads.
+    - path: "src/{app,components,site}/**"
+      instructions: >-
+        Check React state and effect lifetimes, typed failure paths and costly
+        rendering. Verify keyboard access, accessible names, focus and meaningful
+        controls before reporting optional stylistic changes.
+    - path: "{.github/**,package.json,package-lock.json,vite.config.ts,.coderabbit.yaml}"
+      instructions: >-
+        Review least privilege, pinned actions, lockfile consistency and the use
+        of untrusted PR inputs. Preserve required checks, text-only CI output
+        and the restriction on downloadable builds, screenshots and traces.
+        Flag any new deployment or publication path.
+    - path: "{tests/**,src/**/*.test.ts,playwright.config.ts,design/workspace/phase-6b/contracts/**}"
+      instructions: >-
+        Check isolation, stable assertions, representative boundary cases and
+        regression coverage. Prefer asserting observable outcomes over sleeps or
+        retries. Flag coverage loss, tests that leak state, and reported success
+        when execution or verification was only simulated.
+
+chat:
+  art: false
