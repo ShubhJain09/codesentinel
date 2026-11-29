@@ -318,6 +318,9 @@ test('sign-in animation follows the form without using the field content',async(
 
 
 test('the visible login sequence loops and its keyboard pause holds the rendered pose',async({page})=>{
+  const ci = process.env.CI === 'true';
+  // CPU-rendered WebGL can take longer to advance through the full sequence.
+  if (ci) test.setTimeout(75000);
   await page.goto('/signin');
   const host=await live(page,'auth');
   await expect(host).toHaveAttribute('data-character-ambient','true');
@@ -328,7 +331,7 @@ test('the visible login sequence loops and its keyboard pause holds the rendered
   await page.waitForTimeout(500);
   expect(await host.screenshot()).toEqual(stopped);
   await page.getByRole('button',{name:'Resume character animation'}).press('Enter');
-  await expect(host).toHaveAttribute('data-character-cycle','1',{timeout:24000});
+  await expect(host).toHaveAttribute('data-character-cycle','1',{timeout:ci?60000:24000});
   await expect(host).toHaveAttribute('data-character-motion','running');
 });
 
