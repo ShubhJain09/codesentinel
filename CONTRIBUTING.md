@@ -2,8 +2,7 @@
 
 CodeSentinel is a student project for reviewing security findings before merge. Start with the sample workspace and its fictional fixtures. The browser scanner runs locally. Sign-in, GitHub connections, Detective responses, and Studio execution controls are demonstrations.
 
-Before submitting code or assets, discuss the scope and any reuse permissions with the maintainers. The repository-wide licensing decision is under review. Keep existing license notices, credits, and the Polaris School of Technology disclosure with the material they cover.
-
+Before submitting code or assets, discuss the scope and any reuse permissions with the maintainers. CodeSentinel's original software is licensed under the MIT License, as described in the LICENSE file. Third-party materials remain subject to their respective licensing terms. Keep existing license notices, credits, and the Polaris School of Technology disclosure with the material they cover.
 ## Set up locally
 
 Use Node.js 24 and npm. For browser tests, install Google Chrome.
