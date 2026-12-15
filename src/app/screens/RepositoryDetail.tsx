@@ -58,24 +58,37 @@ export function RepositoryDetail() {
   const selected = files.find(file=>file.path===query.get('path'));
   const requestedFolder = query.get('folder') ?? '';
   const folder = files.some(file=>file.path.startsWith(requestedFolder)) && (!requestedFolder || requestedFolder.endsWith('/')) ? requestedFolder : '';
+  const pathParts = (selected?.path ?? folder).split('/').filter(Boolean);
+  const parentFolder = folder.slice(0, folder.slice(0,-1).lastIndexOf('/') + 1);
   const entries = [...new Set(files.filter(file=>file.path.startsWith(folder)).map(file => file.path.slice(folder.length).split('/')[0]!))].sort();
   const runs = workspace.reports.filter(report => report.pr.repo === repository.name);
   const findings = repository.pulls.flatMap(pr => pr.latest?.findings ?? []);
   const latest = repository.latest;
-  const change = (values: Record<string,string>) => setQuery(previous => {
-    const next = new URLSearchParams(previous);
+  const queryWith = (values: Record<string,string>) => {
+    const next = new URLSearchParams(query);
     for (const [key,value] of Object.entries(values)) if(value) next.set(key,value); else next.delete(key);
     return next;
-  }, {replace:true});
+  };
+  const openFolder = (path: string) => setQuery(queryWith({folder:path,path:''}));
+  const selectBranch = (value: string) => setQuery(queryWith({branch:value,path:'',folder:''}), {replace:true});
+  const folderHref = (path: string) => `${repoHref(repository.name)}?${queryWith({branch,folder:path,path:''})}`;
   const lines = selected?.hunks.flatMap(hunk => hunk.lines).filter(line => fromBase ? line.kind!=='add' : line.kind!=='del') ?? [];
   const scanTarget = pull && `/app/new-scan?${new URLSearchParams({ repo: repository.name, pr: String(pull.number) })}`;
   return <>
-    <RepositoryBar repository={repository} branch={branch} tab={tab} file={selected?.path??''} onBranch={value=>change({branch:value,path:'',folder:''})} />
+    <RepositoryBar repository={repository} branch={branch} tab={tab} file={selected?.path??''} onBranch={selectBranch} />
     <div className="cs-core-page cs-repo-page">
       <div className="cs-core-heading"><div><h1>{repository.name}</h1><p>{repository.description}</p></div><small>Sample · {repository.language} · Browser-local evidence</small></div>
       {tab==='code' && <div className="cs-repo-content">
         <div>
-          <div className="cs-repo-path"><Link to={`${repoHref(repository.name)}?branch=${encodeURIComponent(branch)}`}>{repository.name}</Link> / {selected?.path ?? folder}</div>
+          <nav className="cs-repo-path" aria-label="Repository path">
+            {pathParts.length ? <Link to={folderHref('')}>{repository.name}</Link> : <span aria-current="location">{repository.name}</span>}
+            {pathParts.map((part,index)=>{
+              const path = `${pathParts.slice(0,index+1).join('/')}/`;
+              return <span key={path}><span aria-hidden="true"> / </span>
+                {index === pathParts.length-1 ? <span aria-current="location">{part}</span> : <Link to={folderHref(path)}>{part}</Link>}
+              </span>;
+            })}
+          </nav>
           <p className="cs-repo-scope">Viewing {fromBase ? 'base-side' : 'head-side'} content recorded in {pull ? `PR #${pull.number}`:'the sample'}.</p>
           {selected ? <section className="cs-source-frame" aria-label={selected.path}>
             <header><File size={15} aria-hidden="true" />{selected.path}<CopyButton text={lines.map(line=>line.displayText).join('\n')} label="Copy visible source" iconOnly /></header>
@@ -86,13 +99,13 @@ export function RepositoryDetail() {
           </section> : <section className="cs-source-frame" aria-label="File explorer">
             <header><GitBranch size={15} aria-hidden="true" /><strong>{branch}</strong><span>{pull?.title ?? 'Sample snapshot'}</span></header>
             <div className="cs-directory-label">Name</div>
-            {folder && <button type="button" onClick={()=>change({folder:folder.split('/').slice(0,-2).join('/') + (folder.split('/').length>2 ? '/' : '')})}>↑ Parent directory</button>}
+            {folder && <button type="button" onClick={()=>openFolder(parentFolder)}>↑ Parent directory</button>}
             {entries.map(entry=>{
               const path=folder+entry;
               const isFolder = files.some(file=>file.path.startsWith(path+'/'));
               const Icon = isFolder ? Folder : File;
               const flags = findings.filter(item=>isFolder?item.path.startsWith(path+'/'):item.path===path);
-              return <button type="button" key={path} onClick={()=>change(isFolder?{folder:path+'/'}:{path})}><Icon size={15} aria-hidden="true" />{entry}
+              return <button type="button" key={path} onClick={()=>isFolder ? openFolder(path+'/') : setQuery(queryWith({path}))}><Icon size={15} aria-hidden="true" />{entry}
                 {flags.length>0 && <span className="cs-directory-flags" aria-label={`${flags.length} findings`}><SeverityBars severity={flags[0]!.severity} /> {flags.length}</span>}
               </button>;
             })}
@@ -110,7 +123,7 @@ export function RepositoryDetail() {
             {label:'Coverage',value:`${latest.coverage.filesScanned} of ${latest.coverage.filesChanged} files · ${latest.coverage.linesScanned} added lines`},
             {label:'Review',value:`${latest.findings.filter(item=>!pendingReview(item.review.status)).length} of ${latest.findings.length} decided`},
           ]} /> : <p>No scans recorded.</p>}</section>
-          <section><h2>Branches</h2><ul>{branches.map(value=><li key={value}><button type="button" onClick={()=>change({branch:value,folder:'',path:''})}><code>{value}</code></button></li>)}</ul></section>
+          <section><h2>Branches</h2><ul>{branches.map(value=><li key={value}><button type="button" onClick={()=>selectBranch(value)}><code>{value}</code></button></li>)}</ul></section>
           {pull && <section><h2>Pull request</h2><p><Link to={`${repoHref(repository.name)}/pulls/${pull.number}`}>#{pull.number} {pull.title}</Link></p><p>{pull.author} · Base <code>{pull.base}</code></p></section>}
           <section><h2>Access</h2><p>Sample access · browser-local. GitHub write operations require a connected service.</p></section>
         </aside>
