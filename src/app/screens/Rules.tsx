@@ -59,27 +59,27 @@ export function Rules() {
           <p className="ws-muted">{selected.summary}</p>
           <div className="ws-chip-row"><span className="cs-rule-severity"><SeverityBars severity={selected.severity} label /></span><span className="ws-chip ws-mono">{selected.cwe}</span><span className="ws-chip">{selected.category}</span></div>
         </header>
-        <section className="ws-detail-section" aria-labelledby="rule-matches"><h3 id="rule-matches">What it matches</h3><p>{selected.matches}</p></section>
-        <section className="ws-detail-section" aria-labelledby="rule-examples"><h3 id="rule-examples">Examples</h3>
+        <section className="ws-detail-section" aria-labelledby="rule-matches"><h2 id="rule-matches">What it matches</h2><p>{selected.matches}</p></section>
+        <section className="ws-detail-section" aria-labelledby="rule-examples"><h2 id="rule-examples">Examples</h2>
           <ul className="ws-examples" aria-label="Lines this rule flags">{selected.examples.flagged.map(line => <Example key={line} rule={selected} line={line} flagged />)}</ul>
           <ul className="ws-examples" aria-label="Lines this rule ignores">{selected.examples.ignored.map(line => <Example key={line} rule={selected} line={line} flagged={false} />)}</ul>
         </section>
-        <section className="ws-detail-section" aria-labelledby="rule-why"><h3 id="rule-why">Why it matters</h3><p>{selected.why} {selected.impact}</p></section>
-        <section className="ws-detail-section" aria-labelledby="rule-fix"><h3 id="rule-fix">Suggested correction <span className="ws-tag">Advisory</span></h3>
+        <section className="ws-detail-section" aria-labelledby="rule-why"><h2 id="rule-why">Why it matters</h2><p>{selected.why} {selected.impact}</p></section>
+        <section className="ws-detail-section" aria-labelledby="rule-fix"><h2 id="rule-fix">Suggested correction <span className="ws-tag">Advisory</span></h2>
           <p>{selected.remediation}</p>
           <div className="ws-suggestion-block" role="region" tabIndex={0} aria-label="Before and after example">
             <div className="ws-sugg-del"><span aria-hidden="true">−</span><span className="visually-hidden">Before: </span><code><Syntax text={selected.safer.before} /></code></div>
             <div className="ws-sugg-add"><span aria-hidden="true">+</span><span className="visually-hidden">After: </span><code><Syntax text={selected.safer.after} /></code></div>
           </div>
         </section>
-        <section className="ws-detail-section" aria-labelledby="rule-limits"><h3 id="rule-limits">Known limitations</h3>
+        <section className="ws-detail-section" aria-labelledby="rule-limits"><h2 id="rule-limits">Known limitations</h2>
           <ul className="ws-bullets">{selected.limitations.map(item => <li key={item}>{item}</li>)}</ul>
         </section>
         <KeyValue className="ws-kv-plain ws-detail-facts" items={[
           { label: 'Engine', value: 'Line pattern, added lines only' },
           { label: 'Redaction', value: selected.redactMatch ? 'Matched value is masked in evidence and copies' : 'Not required' },
         ]} />
-        <section className="ws-detail-section"><h3>Matches in this workspace</h3>
+        <section className="ws-detail-section" aria-labelledby="rule-workspace-matches"><h2 id="rule-workspace-matches">Matches in this workspace</h2>
           {findings.filter(f=>f.rule.id===selected.id).map(f=><p key={f.scanId+f.fingerprint}><Link to={findingHref(f.scanId,f.fingerprint)}>{f.path}:{f.line} · {f.scanId}</Link></p>)}
         </section>
       </article>}
