@@ -66,7 +66,19 @@ export function Repositories() {
           </div></li>;
       })}
     </ul>
-    {!rows.length && <EmptyState title="No repositories match these filters." action={<button type="button" className="cs-button" onClick={()=>setQuery({})}>Clear filters</button>} />}
+    {repositories.length === 0 ? (
+      <EmptyState
+        title="No repositories in this workspace yet."
+        action={<Link className="cs-button" to="/app/integrations"><Plug size={15} aria-hidden="true" />Manage access</Link>}
+      >
+        Connect GitHub repository access to bring repositories into this workspace.
+      </EmptyState>
+    ) : !rows.length ? (
+      <EmptyState
+        title="No repositories match these filters."
+        action={<button type="button" className="cs-button" onClick={()=>setQuery({})}>Reset filters</button>}
+      />
+    ) : null}
   </div>;
 }
 
