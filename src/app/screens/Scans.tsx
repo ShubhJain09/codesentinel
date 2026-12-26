@@ -1,20 +1,25 @@
+import { useEffect, useRef, useState } from 'react';
+import { clearLocalScans } from '../../lib/store';
 import { Play } from '@phosphor-icons/react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { getRule, SEVERITY_LABEL, SEVERITY_ORDER } from '../../data/rules';
 import { countBySeverity, findingHref, pullHref, repoHref, useFixtureWorkspace, type FixtureReport } from '../workspace/fixture';
 import { DiffStat } from '../workspace/Evidence';
 import {
-  Breadcrumbs, EmptyState, executionLabel, Panel, pendingReview, reportLabel, ScanStatus, SearchField, SelectField,
+  NotFound, Breadcrumbs, EmptyState, executionLabel, Panel, pendingReview, reportLabel, ScanStatus, SearchField, SelectField,
   SeverityIcon, Tabs, Time,
 } from '../workspace/ui';
-import { NotFound } from '../pages';
 import { FindingTable, ScanTable } from './shared';
 import { ReportExports, ScanNav } from './ScanWorkspace';
-import { DecisionLabel, SeverityBars } from '../workspace/foundation';
+import { Confirmation, DecisionLabel, SeverityBars } from '../workspace/foundation';
 
 export function Scans() {
   const { reports, repositories } = useFixtureWorkspace();
   const [query, setQuery] = useSearchParams();
+  const [clearing,setClearing]=useState(false);
+  const [notice,setNotice]=useState('');
+  const noticeRef=useRef<HTMLParagraphElement>(null);
+  useEffect(()=>{if(notice) noticeRef.current?.focus();},[notice]);
   const outcome = query.get('outcome') ?? '';
   const repository = query.get('repository') ?? '';
   const term = query.get('q') ?? '';
@@ -40,6 +45,16 @@ export function Scans() {
     </div>
     {visible.length ? <ScanTable reports={visible} label="Scan history" />
       : <EmptyState title="No runs match these filters" action={<button type="button" className="ws-text-button" onClick={() => setQuery({}, { replace: true })}>Clear filters</button>} />}
+    {reports.some(report=>report.scan.origin==='local')&&<div className="cs-report-export">
+      <button className="cs-button" type="button" onClick={()=>{setClearing(true);setNotice('');}}>Clear local scan runs</button>
+    </div>}
+    {clearing&&<Confirmation title="Clear local sample runs?"
+      description="Remove recorded sample runs from this browser. Built-in runs, decisions and preferences stay available."
+      confirmLabel="Confirm clear" onCancel={()=>setClearing(false)} onConfirm={()=>{
+        setNotice(clearLocalScans()?'Local scan runs cleared.':'Runs cleared in this tab. Browser storage is unavailable.');
+        setClearing(false);
+      }}/>}
+    {notice&&<p role="status" tabIndex={-1} ref={noticeRef}>{notice}</p>}
   </div>;
 }
 
@@ -106,7 +121,7 @@ export function ScanReport() {
         </li>)}</ul>}
         <div className="cs-compare-grid cs-report-timeline"><section className="cs-core-panel"><h2>Coverage</h2><p>{coverage.filesScanned} of {coverage.filesChanged} changed files · {coverage.linesScanned} added lines</p>
           <Link className="cs-button" to="?tab=coverage">Inspect files</Link></section>
-          <section className="cs-core-panel"><h2>Timeline</h2><p><Time iso={scan.startedAt}/> · Scan requested</p><p>{executionLabel(report)}</p></section></div>
+          <section className="cs-core-panel"><h2>Timeline</h2><p><Time iso={scan.startedAt}/> · Scan requested</p><p>{scan.finishedAt&&<><Time iso={scan.finishedAt}/> · </>}{executionLabel(report)}</p></section></div>
         {findings.length>0&&<details><summary>Counts by severity and rule</summary><ReportBreakdown report={report}/></details>}
       </>}
 

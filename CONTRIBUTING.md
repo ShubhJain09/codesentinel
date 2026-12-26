@@ -1,6 +1,6 @@
 # Contributing to CodeSentinel
 
-CodeSentinel is a student project for reviewing security findings before merge. Start with the sample workspace and its fictional fixtures. The browser scanner runs locally. Sign-in, GitHub connections, Detective responses, and Studio execution controls are demonstrations.
+CodeSentinel is a student project for reviewing security findings before merge. Start with the sample workspace and its fictional fixtures. The browser sample uses local fixtures; the separate connected preview includes a Node.js backend and optional configured integrations. See the [connected workspace guide](docs/connected-preview.md).
 
 Before submitting code or assets, discuss the scope and any reuse permissions with the maintainers. CodeSentinel's original software is licensed under the MIT License, as described in the LICENSE file. Third-party materials remain subject to their respective licensing terms. Keep existing license notices, credits, and the Polaris School of Technology disclosure with the material they cover.
 ## Set up locally
@@ -30,12 +30,12 @@ Open the [sample workspace](http://127.0.0.1:5190/app/sample). The [README](READ
 npm run typecheck
 npm test
 node --test design/workspace/phase-6b/contracts/checks.mjs
-npm run build
+npm run build:full
 npm run test:browser -- --workers=1
 ```
 
 Use the relevant local checks for the scope of your change. For browser behavior, include the affected route, viewport, and keyboard behavior when relevant. Report any checks you could not run. Hosted CI tests the production build in Chromium.
 
-CI temporarily keeps build output and browser diagnostics on the runner while artwork redistribution rights are under review. Use the Actions text logs for failures. Resume downloads only after the maintainers confirm redistribution rights for everything in the artifact or approve an artifact that contains only cleared material.
+CI keeps build output and browser diagnostics on the runner. Preserve third-party notices and do not upload private or uncleared assets.
 
 Treat reports and examples with care, especially if they contain code or logs. Follow the [Code of Conduct](CODE_OF_CONDUCT.md) in issues, reviews, and pull requests.

@@ -4,12 +4,11 @@ import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { CharacterAvatar } from './character/Character';
 import { SEVERITY_LABEL, SEVERITY_ORDER, type Severity } from '../data/rules';
 import { STATUS_LABEL, type ReviewStatus } from '../lib/store';
-import { NotFound } from './pages';
 import { CopyButton, Syntax } from './workspace/Evidence';
 import { findingHref, pullHref, repoHref, scanHref, useFixtureWorkspace, type DisplayHunk, type DisplayLine, type FixtureFinding } from './workspace/fixture';
 import { DecisionLabel, Ledger, SeverityBars } from './workspace/foundation';
 import { DockedReviewDecision } from './workspace/Review';
-import { executionLabel, queueTrail, reportLabel, Tabs, Time } from './workspace/ui';
+import { NotFound, executionLabel, queueTrail, reportLabel, Tabs, Time } from './workspace/ui';
 
 type FindingTab = 'evidence' | 'diff' | 'scan' | 'history';
 type StatusGroup = 'open' | 'in_review' | 'decided' | 'all';

@@ -1,11 +1,16 @@
+import { GoogleIcon } from '../../components/GoogleIcon';
 import { ArrowRight, Check, Github, ShieldCheck } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Character, CharacterMotionButton } from '../character/Character';
 import { authActivity, type Activity } from '../character/activity';
-import { authPath, checkUsername, demoCode, demoEmail, demoPassword, emailAction, evaluateEligibility, finishSetup,
+import { authPath, checkUsername, demoCode, demoEmail, demoPassword, emailAction, evaluateEligibility, finishSetup, leaveSample,
   normalizeUsername, onboardingStep, providerAction, safeDestination, saveEligibility, saveSetupName, signOut, stepPath, useAuth, verifyChallenge } from '../demo/auth';
 import { createOrganization, savePreference } from '../demo/state';
+import { CONNECTED, PAGES_CONNECTED, humanError, request, useAcademic, useRemote } from '../../academic/client';
+import { DigitCode, countdownLabel, useCountdown } from '../../academic/account/DigitCode';
+import { policies } from '../../../shared/policy';
+import type { AcademicSession, AccountSecurityNotice, AuthProvider, EmailDelivery, OAuthSignupProfile } from '../../../shared/types';
 import './auth-v21.css';
 
 const steps = ['age', 'profile', 'username'] as const;
@@ -40,7 +45,9 @@ export function AppWordmark({ to='/' }: {to?:string}) {
   return <Link className="cs-auth-brand" to={to} aria-label="CodeSentinel"><span aria-hidden="true"><i/><i/><i/></span>CodeSentinel</Link>;
 }
 
-export function Auth() {
+export function Auth() { return CONNECTED ? <ConnectedAuth/> : <DemoAuth/>; }
+
+function DemoAuth() {
   const {step}=useParams();
   const { pathname }=useLocation();
   const auth=useAuth();
@@ -107,10 +114,6 @@ function AuthFrame({screen, destination, activity, onboarding, children}: {
   </div>;
 }
 
-
-function GoogleIcon() {
-  return <svg width="17" height="17" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path></svg>;
-}
 
 const availabilityText = {
   empty:'', pending:'Checking username availability…', available:'Available in this demonstration.',
@@ -300,4 +303,389 @@ function AuthView({ screen, destination, onActivity }: {screen:string; destinati
         </div>
         <div className="cs-auth-demo"><ShieldCheck size={14} aria-hidden="true" /><span>Local demonstration. Use fictional details only. {['signin','signup','forgot','reset'].includes(screen) && <Link to={to('/auth/demo')}>Demo credentials</Link>}</span></div>
       </section>;
+}
+
+function ConnectedAuth() {
+  const {pathname}=useLocation();
+  const [query]=useSearchParams();
+  const navigate=useNavigate();
+  const connected=useAcademic();
+  const [busy,setBusy]=useState(false);
+  const cloud=connected.session.security?.firebaseLive===true;
+  const [popupClient,setPopupClient]=useState<{
+    run:(provider:AuthProvider)=>Promise<{idToken:string;name:string;email:string;verified:boolean}>;
+    explain:(error:unknown)=>string;
+  }>();
+  const [enrollment,setEnrollment]=useState<{idToken:string;name:string;email:string}>();
+  const [verifyProvider,setVerifyProvider]=useState<string>();
+  const [mailNotice,setMailNotice]=useState('');
+  const hasCloudProvider=cloud&&(connected.session.security?.google||connected.session.security?.github);
+  useEffect(()=>{
+    if(!hasCloudProvider)return;
+    let current=true;
+    void import('../../academic/account/firebase-popup').then(async sdk=>{
+      const auth=await sdk.prepareFirebasePopup();
+      if(current)setPopupClient({run:kind=>sdk.firebasePopup(auth,kind),explain:sdk.firebasePopupError});
+    }).catch(()=>{if(current)setError('Firebase sign-in could not initialize. Reload to retry.');});
+    return ()=>{current=false;};
+  },[hasCloudProvider]);
+  useEffect(()=>{setEnrollment(undefined);setVerifyProvider(undefined);setMailNotice('');},[pathname]);
+  const [error,setError]=useState('');
+  const [activity,setActivity]=useState<Activity>('idle');
+  const callback=pathname==='/auth/oauth-return';
+  const provider=query.get('provider');
+  const operation=query.get('operation');
+  const securityReturn=callback&&(provider==='github'||provider==='google')&&(operation==='link'||operation==='reauth');
+  const problem=query.get('problem');
+  useEffect(()=>{if(callback&&connected.session.account&&(!problem||securityReturn))leaveSample();},[callback,connected.session.account,problem,securityReturn]);
+  const signup=pathname==='/signup'||PAGES_CONNECTED&&!!enrollment;
+  const screen=signup?'signup':'signin';
+  const destination=safeDestination(query.get('return'));
+  if (connected.session.account?.mustChange) {
+    return pathname==='/auth/change-password'
+      ? <TemporaryPassword destination={destination}/>
+      : <Navigate to={authPath('/auth/change-password',destination)} replace/>;
+  }
+  if (securityReturn&&connected.session.account) {
+    const oauthNotice:AccountSecurityNotice={provider,operation,...(problem?{error:providerProblem(problem,query.get('reason'))}:{})};
+    return <Navigate to="/app/settings#account-security" state={{oauthNotice}} replace/>;
+  }
+  if (callback&&query.has('problem')) return <ConnectedAccountFlow key={pathname} destination={destination}/>;
+  if (connected.session.account&&!['/auth/reset','/auth/verify-email'].includes(pathname)) return <Navigate to={destination} replace/>;
+  if (pathname==='/auth/oauth-signup') return <ConnectedProviderSignup/>;
+  if (['/auth/forgot','/auth/verify-email','/auth/reset','/auth/two-factor','/auth/oauth-return'].includes(pathname)) {
+    return <ConnectedAccountFlow key={pathname} destination={destination}/>;
+  }
+  if (connected.session.authStep==='two-factor') return <Navigate to={authPath('/auth/two-factor',destination)} replace/>;
+  if (pathname!=='/signin'&&!signup) return <Navigate to={authPath('/signin',destination)} replace/>;
+  async function submit(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const form=new FormData(event.currentTarget);
+    const data={...Object.fromEntries(form),accepted:form.get('accepted')==='on',termsVersion:policies.terms,privacyVersion:policies.privacy};
+    setBusy(true);setError('');
+    try {
+      const session=await request<AcademicSession>(enrollment?'/firebase/signup':signup?'/register':cloud||form.get('firebasePreview')==='on'?'/firebase/password':'/login',
+        {method:'POST',data:enrollment?{...data,idToken:enrollment.idToken}:data});
+      leaveSample();
+      connected.replaceSession(session);
+      const next=session.registrationRequired?'/signup':session.authStep==='verify-email'?'/auth/verify-email':session.authStep==='two-factor'?'/auth/two-factor':null;
+      navigate(next?authPath(next,destination):destination,{replace:true,state:{verificationDelivery:session.verificationDelivery}});
+    } catch(error) {setError(humanError(error));}
+    finally {setBusy(false);}
+  }
+  async function startProvider(provider:AuthProvider) {
+    if(busy)return;
+    setError('');setMailNotice('');setVerifyProvider(undefined);setBusy(true);
+    try {
+      if(cloud){
+        if(!popupClient)return;
+        const proof=await popupClient.run(provider).catch(error=>{throw new Error(popupClient.explain(error));});
+        if(!proof.email)throw new Error('Choose a provider account with an email address.');
+        if(!proof.verified){setVerifyProvider(proof.idToken);return;}
+        if(signup){setEnrollment(proof);return;}
+        const session=await request<AcademicSession>('/firebase/exchange',{method:'POST',data:{idToken:proof.idToken}});
+        if(PAGES_CONNECTED&&session.registrationRequired){setEnrollment(proof);return;}
+        leaveSample();connected.replaceSession(session);
+        navigate(session.authStep==='two-factor'?authPath('/auth/two-factor',destination):destination,{replace:true});
+        return;
+      }
+      const {authorizationUrl}=await request<{authorizationUrl:string}>('/oauth/'+provider+'/start',{method:'POST',data:{
+        mode:signup?'register':'login',returnTo:destination,
+      }});
+      window.location.assign(authorizationUrl);
+    } catch(error) {setError(humanError(error));}
+    finally{setBusy(false);}
+  }
+  async function sendProviderVerification(){
+    if(!verifyProvider||busy)return;
+    setBusy(true);setError('');
+    try{
+      await request('/firebase/verification',{method:'POST',data:{idToken:verifyProvider}});
+      setMailNotice('Verification email sent. Open the link, then use the provider button again.');
+      setVerifyProvider(undefined);
+    }catch(error){setError(humanError(error));}
+    finally{setBusy(false);}
+  }
+  const providerButtons=<div className="cs-auth-providers">{(['google','github'] as const).map(provider=><button key={provider} type="button"
+    disabled={busy||!connected.session.security?.[provider]||(cloud&&!popupClient)} onClick={()=>void startProvider(provider)}>
+    {provider==='google'?<GoogleIcon/>:<Github size={17} aria-hidden="true"/>}
+    {signup?'Continue with':'Sign in with'} {provider==='google'?'Google':'GitHub'}{connected.session.security?.[provider]?'':' (setup required)'}
+  </button>)}</div>;
+  return <AuthFrame screen={screen} destination={destination} activity={activity} onboarding={false}>
+    <section className="cs-auth-sheet" aria-label="Account">
+      <h1>{PAGES_CONNECTED&&enrollment?'Complete your registration':signup?'Create your account':'Sign in to CodeSentinel'}</h1>
+      <p className="cs-auth-sub">{PAGES_CONNECTED?(signup?'Verify your identity to create a private workspace.':'Sign in to your private workspace.'):cloud?'Sign in with an approved account to access your workspace.':'Use an authorized account for this academic workspace.'}</p>
+      {connected.error&&<p role="alert">{connected.error}</p>}
+      {signup&&connected.session.registrationRequired&&!enrollment&&<p role="status">Confirm your credentials and finish setting up your profile.</p>}
+      <form aria-busy={busy} onSubmit={submit} onFocusCapture={event=>setActivity(event.target instanceof HTMLInputElement&&event.target.name==='password'?'privacy':'attention')}
+        onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setActivity('idle');}}>
+        {signup&&<>{!enrollment&&<>{providerButtons}<div className="cs-auth-divider">or register with email</div></>}
+          <label>Display name<input key={enrollment?.email??'email-form'} name="name" defaultValue={enrollment?.name} required autoComplete="name" maxLength={80}/></label>
+          <label>Username<input name="username" required autoComplete="username" minLength={3} maxLength={39} pattern="[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*"/></label></>}
+        {enrollment?<p>Creating an account for {enrollment.email}.</p>:<>
+          <label>Email<input name="email" type="email" autoComplete="email" required maxLength={120}/></label>
+          <label>Password<input name="password" type="password" autoComplete={signup?'new-password':'current-password'} required minLength={signup?12:1} maxLength={128}/></label>
+          {!PAGES_CONNECTED&&cloud&&signup&&<p className="cs-auth-sub">Use an email address approved for this workspace.</p>}
+        </>}
+        {connected.session.security?.firebasePreview&&!connected.session.security.firebaseLive&&<label className="cs-auth-check"><input type="checkbox" name="firebasePreview"/><span>{signup?'Create a Firebase emulator account':'Use Firebase emulator sign-in'}</span></label>}
+        {signup&&connected.session.registration==='invite'&&<label>Evaluation access code
+          <input name="registrationCode" type="password" autoComplete="off" required maxLength={128}/></label>}
+        {signup&&<label className="cs-auth-check"><input name="accepted" type="checkbox" required/>
+          <span>I acknowledge the {!PAGES_CONNECTED&&'evaluation '}<Link to="/terms">draft terms</Link> and <Link to="/privacy">privacy notice</Link>.</span></label>}
+        {verifyProvider&&<div className="cs-auth-links"><p>Verify this email before continuing with the provider.</p><button type="button" className="cs-button" disabled={busy} onClick={()=>void sendProviderVerification()}>Send verification email</button></div>}
+        {mailNotice&&<p role="status">{mailNotice}</p>}
+        {error&&<p className="cs-auth-error" role="alert">{error}</p>}
+        <button type="submit" className="cs-auth-submit" disabled={busy||connected.pending||(PAGES_CONNECTED&&!cloud)}>{busy?'Please wait…':signup?'Create account':'Sign in'}</button>
+        {!signup&&<><div className="cs-auth-divider">or use an identity provider</div>{providerButtons}</>}
+      </form>
+      {!signup&&<div className="cs-auth-links"><Link to={authPath('/auth/forgot',destination)}>Forgot password?</Link></div>}
+      <div className="cs-auth-links"><Link to="/app/sample">Explore sample workspace <ArrowRight size={14} aria-hidden="true"/></Link></div>
+      <div className="cs-auth-demo"><ShieldCheck size={14} aria-hidden="true" /><span>Server-managed account. {cloud?'Firebase manages provider verification and eligible password recovery.':connected.session.security?.email?'Email verification and password recovery are enabled.':'Email delivery is unconfigured.'}</span></div>
+    </section>
+  </AuthFrame>;
+}
+
+const providerProblems:Record<string,string>={
+  authorization_declined:'The provider authorization was declined. Start the GitHub or Google flow again when you are ready.',
+  setup_required:'The provider rejected this application’s setup. Ask the evaluation operator to check the client settings and callback URL.',
+  code_invalid:'The authorization code expired or could not be verified. Start the flow again and finish in the same browser.',
+  token_rejected:'The provider rejected the sign-in token before the identity could be read. Start the flow again.',
+  verified_email_required:'Set a verified primary email in your provider account, then retry registration or linking.',
+  account_lookup_failed:'The provider could not return your account identity. Try again. If the problem continues, contact the evaluation operator.',
+  email_lookup_failed:'The provider could not return a verified email. Allow the requested email permission and retry.',
+  account_unavailable:'This account cannot sign in. Contact the evaluation operator if you expected access.',
+  identity_already_linked:'This provider connection is already in use. Sign in with the linked identity or manage the connection in Account security.',
+  email_conflict:'An account with this email already exists. Sign in to that account first and connect the provider in Account security.',
+  session_expired:'Your CodeSentinel session expired during authorization. Sign in again and retry from Account security.',
+  reauth_required:'Recent authentication expired during linking. Confirm your identity in Account security and connect again.',
+  identity_mismatch:'Choose the provider account already linked to this CodeSentinel account and retry.',
+};
+function providerProblem(problem:string|null,reason:string|null) {
+  if(problem==='state')return 'This authorization request expired, was already used, or started in a different browser. Start again in the same browser.';
+  if(reason&&Object.hasOwn(providerProblems,reason))return providerProblems[reason];
+  return 'The provider sign-in could not be completed. Start again, or contact the evaluation operator if the problem repeats.';
+}
+
+function ConnectedProviderSignup() {
+  const pending=useRemote<OAuthSignupProfile&{inviteRequired:boolean}>('/oauth/signup');
+  const connected=useAcademic();
+  const navigate=useNavigate();
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState('');
+  const profile=pending.value;
+  const destination=safeDestination(profile?.destination??null);
+  const providerName=profile?.provider==='google'?'Google':'GitHub';
+  async function submit(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if(busy||!profile)return;
+    const form=new FormData(event.currentTarget);
+    setError('');setBusy(true);
+    try {
+      const session=await request<AcademicSession>('/oauth/signup',{method:'POST',data:{
+        name:form.get('name'),username:form.get('username'),registrationCode:form.get('registrationCode'),
+        accepted:form.has('accepted'),termsVersion:policies.terms,privacyVersion:policies.privacy,
+      }});
+      leaveSample();connected.replaceSession(session);navigate(destination,{replace:true});
+    } catch(error) {setError(humanError(error));setBusy(false);}
+  }
+  return <AuthFrame screen="signup" destination={destination} activity="attention" onboarding={false}>
+    <section className="cs-auth-sheet" aria-labelledby="provider-signup-heading">
+      <h1 id="provider-signup-heading">Finish setting up your account</h1>
+      {pending.loading&&<p role="status">Loading your verified provider profile…</p>}
+      {pending.error&&<p className="cs-auth-error" role="alert">{pending.error}</p>}
+      {profile&&<form onSubmit={submit} aria-busy={busy}>
+        <p className="cs-auth-sub">Choose a CodeSentinel username to create your personal workspace.</p>
+        <div className="cs-auth-provider-profile">
+          {profile.avatar&&<img width={40} height={40} src={profile.avatar} alt="" referrerPolicy="no-referrer"
+            onError={event=>{event.currentTarget.hidden=true;}}/>}
+          <label>Verified email from {providerName}<input type="email" value={profile.email} readOnly/></label>
+        </div>
+        <label>Display name<input name="name" defaultValue={profile.name} autoComplete="name" required minLength={2} maxLength={80}/></label>
+        <label>Username<input name="username" autoComplete="username" required minLength={3} maxLength={39} pattern="[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*"/></label>
+        {profile.inviteRequired&&<label>Evaluation access code<input name="registrationCode" type="password" autoComplete="off" required maxLength={128}/></label>}
+        <label className="cs-auth-check"><input name="accepted" type="checkbox" required/>
+          <span>I acknowledge the evaluation <Link to="/terms" target="_blank" rel="noopener">draft terms</Link> and <Link to="/privacy" target="_blank" rel="noopener">privacy notice</Link>.</span></label>
+        {error&&<p className="cs-auth-error" role="alert">{error}</p>}
+        <button className="cs-auth-submit" disabled={busy}>{busy?'Creating account…':'Create account'}</button>
+      </form>}
+      <div className="cs-auth-links"><Link to={authPath('/signin',destination)}>Back to sign in</Link></div>
+    </section>
+  </AuthFrame>;
+}
+
+function ConnectedAccountFlow({destination}:{destination:string}) {
+  const {pathname,hash,state}=useLocation();
+  const verificationDelivery=(state as {verificationDelivery?:EmailDelivery}|null)?.verificationDelivery;
+  const [query]=useSearchParams();
+  const connected=useAcademic();
+  const navigate=useNavigate();
+  const [pending,setPending]=useState(false);
+  const [error,setError]=useState('');
+  const [done,setDone]=useState(false);
+  const [notice,setNotice]=useState('');
+  const token=new URLSearchParams(hash.slice(1)).get('token');
+  const callback=pathname==='/auth/oauth-return';
+  const problem=callback&&query.has('problem');
+  const factor=pathname==='/auth/two-factor'||(callback&&connected.session.authStep==='two-factor');
+  const reset=pathname==='/auth/reset';
+  const verify=pathname==='/auth/verify-email';
+  const forgot=pathname==='/auth/forgot';
+  const emailSetup=useRemote<{email:string|null;resendAt?:number}>(verify&&!token?'/email/setup':'');
+  const [address,setAddress]=useState<string>();
+  const [recovery,setRecovery]=useState(false);
+  const [changing,setChanging]=useState(false);
+  const [sentAt,setSentAt]=useState<number|null>(null);
+  const [codeRevision,setCodeRevision]=useState(0);
+  const seconds=useCountdown(sentAt??emailSetup.value?.resendAt??null);
+  const email=address??emailSetup.value?.email??'';
+  const emailCode=(verify&&!token||forgot&&recovery);
+  const resetting=reset||forgot&&recovery;
+  if(callback&&!problem&&!connected.pending&&!factor) return <Navigate to={authPath('/signin',destination)} replace/>;
+  const title=problem?'Provider sign-in could not finish':factor?'Enter your verification code':resetting?'Set a new password':verify?'Verify your email':forgot?'Recover account access':'Finishing sign-in';
+  async function send(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if(pending)return;
+    const data=Object.fromEntries(new FormData(event.currentTarget));
+    setError('');setNotice('');
+    if(resetting&&data.password!==data.confirm) {setError('The new passwords must match.');return;}
+    setPending(true);
+    try {
+      if(factor) {
+        const session=await request<AcademicSession>('/factor/login',{method:'POST',data:{code:String(data.code).trim()}});
+        leaveSample();connected.replaceSession(session);navigate(destination,{replace:true});
+      } else if(changing) {
+        const result=await request<{email:string;delivery?:EmailDelivery}>('/email/setup',{method:'POST',data});
+        setAddress(result.email);setChanging(false);emailSetup.reload();setCodeRevision(value=>value+1);
+        if(result.delivery==='sent')setNotice('Verification email sent to the updated address.');
+        else if(result.delivery==='failed')setError('The verification email could not be sent. Request another code.');
+      } else if((reset||verify)&&token||emailCode) {
+        const result=await request<{passwordNotice?:EmailDelivery}>(resetting?'/password/reset':'/email/verify',{
+          method:'POST',data:{token,email,code:data.code,password:data.password},
+        });
+        if(result.passwordNotice)setNotice(result.passwordNotice==='sent'?'A password-change notice was sent.':'The password-change notice could not be sent.');
+        window.history.replaceState(window.history.state,'',pathname+window.location.search);
+        setDone(true);
+        if(connected.session.account)await connected.refresh();
+      } else {
+        if(connected.session.security?.firebaseLive){
+          await request('/firebase/recovery',{method:'POST',data:{email}});
+          setNotice('If the address is eligible, Firebase will send a password reset link.');
+          return;
+        }
+        await request('/password/forgot',{method:'POST',data:{email}});
+        setRecovery(true);setSentAt(Date.now()+60_000);
+        setNotice('If the address is eligible, check your inbox or spam folder for a code and reset link.');
+      }
+    } catch(error) {setError(humanError(error));}
+    finally {setPending(false);}
+  }
+  async function resend() {
+    if(pending||seconds||!email)return;
+    setPending(true);setError('');setNotice('');
+    try {
+      await request(forgot?'/password/forgot':'/email/resend',{method:'POST',data:{email}});
+      setSentAt(Date.now()+60_000);setCodeRevision(value=>value+1);
+      setNotice('If the address is eligible, check your inbox or spam folder for a new code.');
+    } catch(error){setError(humanError(error));}
+    finally{setPending(false);}
+  }
+  if(connected.session.security?.firebaseLive&&(verify||forgot))return <AuthFrame screen="signin" destination={destination} activity="attention" onboarding={false}>
+    <section className="cs-auth-sheet" aria-label={title}>
+      <h1>{title}</h1>
+      <p className="cs-auth-sub">{verify?'Open the verification link from Firebase, then return to sign in.':'Request a Firebase password reset link for your email address.'}</p>
+      {verify?<button className="cs-auth-submit" type="button" disabled={pending} onClick={()=>void (async()=>{
+        setPending(true);setNotice('');setError('');
+        try{await request('/firebase/verification-pending',{method:'POST',data:{}});setNotice('Verification email sent.');}
+        catch(error){setError(humanError(error));}finally{setPending(false);}
+      })()}>Send verification email</button>:<form onSubmit={event=>void send(event)}>
+        <label>Email<input name="email" type="email" required maxLength={120} value={email} onChange={event=>setAddress(event.currentTarget.value)}/></label>
+        <button className="cs-auth-submit" disabled={pending}>Send reset link</button>
+      </form>}
+      {notice&&<p role="status">{notice}</p>}
+      {error&&<p role="alert">{error}</p>}
+      <div className="cs-auth-links"><Link to={authPath('/signin',destination)}>Back to sign in</Link></div>
+    </section></AuthFrame>;
+  return <AuthFrame screen="signin" destination={destination} activity={factor||resetting?'privacy':'attention'} onboarding={false}>
+    <section className="cs-auth-sheet" aria-label={title}>
+      <h1>{title}</h1>
+      {problem&&<p role="alert">{providerProblem(query.get('problem'),query.get('reason'))}</p>}
+      {connected.pending&&callback&&!problem&&<p role="status">Checking your sign-in…</p>}
+      {factor&&<p className="cs-auth-sub">{PAGES_CONNECTED?'Use the six-digit code from your authenticator app.':'Use the six-digit code from your authenticator or an unused recovery code. If you just used the current code, wait for the next one.'}</p>}
+      {verify&&!done&&<p className="cs-auth-sub">{token?'Confirm this email address to finish setting up the account.':
+        verificationDelivery==='sent'?'Enter the six-digit code in your email, or open the verification link.':'Enter the six-digit code in your email, or request a new code.'}</p>}
+      {verify&&!token&&!done&&verificationDelivery==='failed'&&<p role="alert">The verification email could not be sent. Use Resend code to try again.</p>}
+      {forgot&&<p className="cs-auth-sub">For an organization-managed account, ask an owner to issue a new temporary password.</p>}
+      {(forgot||verify&&!token)&&!done&&!connected.pending&&!connected.session.security?.email&&
+        <p>Recovery email and verification delivery are unavailable for this evaluation. Contact the evaluation operator.</p>}
+      {reset&&!token&&!done&&<p role="alert">This link is missing or invalid. <Link to={authPath('/auth/forgot',destination)}>Request a new link</Link>.</p>}
+      {done&&<p role="status">{resetting?'Password reset. Other sessions have ended.':'Email verified. You can now sign in.'}</p>}
+      {!done&&!problem&&(factor||reset&&token||verify&&token||(forgot||verify)&&connected.session.security?.email)&&
+        <form key={changing?'change-email':resetting?'reset':'account'} onSubmit={event=>void send(event)} aria-busy={pending}>
+          {factor?<label>{PAGES_CONNECTED?'Authenticator code':'Authenticator or recovery code'}<input name="code" autoComplete="one-time-code" maxLength={PAGES_CONNECTED?6:35} required/></label>:null}
+          {changing?<><label>New email address<input name="email" type="email" autoComplete="email" required maxLength={120}/></label>
+            <label>Current password<input name="password" type="password" autoComplete="current-password" required/></label></>
+            :<>{(emailCode||forgot&&!recovery)&&<label>Email<input name="email" value={email} readOnly={verify&&!!emailSetup.value?.email}
+              onChange={event=>setAddress(event.currentTarget.value)} type="email" autoComplete="email" required maxLength={120}/></label>}
+            {emailCode&&<DigitCode key={codeRevision} disabled={pending}/>}
+            {resetting&&<><label>New password<input name="password" type="password" autoComplete="new-password" required minLength={12} maxLength={128}/></label>
+              <label>Confirm new password<input name="confirm" type="password" autoComplete="new-password" required minLength={12} maxLength={128}/></label></>}</>}
+          <button className="cs-auth-submit" disabled={pending}>{pending?'Please wait…':changing?'Change email':factor?'Verify and sign in':
+            resetting?'Reset password':verify?'Confirm email':'Send recovery email'}</button>
+          {emailCode&&<div className="cs-email-code-actions">
+            {changing?<button type="button" onClick={()=>setChanging(false)}>Cancel</button>:<>
+              <button type="button" disabled={pending||!email||seconds>0} onClick={()=>void resend()}>{seconds?'Resend in '+countdownLabel(seconds):'Resend code'}</button>
+              {verify&&emailSetup.value?.email&&<button type="button" onClick={()=>{setChanging(true);setError('');setNotice('');}}>Change email</button>}
+            </>}
+          </div>}
+        </form>}
+      {error&&<p className="cs-auth-error" role="alert">{error}</p>}
+      {notice&&<p role="status">{notice}</p>}
+      <div className="cs-auth-links cs-email-auth-links">{factor?<button className="cs-auth-outline" type="button" disabled={pending} onClick={async()=>{
+        setPending(true);
+        try {connected.replaceSession(await request<AcademicSession>('/factor/cancel',{method:'POST'}));navigate(authPath('/signin',destination),{replace:true});}
+        catch(error){setError(humanError(error));setPending(false);}
+      }}>Back to sign in</button>:<Link to={problem&&connected.session.account?'/app/settings':
+        authPath('/signin',query.get('reason')==='email_conflict'?'/app/settings#account-security':destination)}>
+        {problem&&connected.session.account?'Back to Settings':'Back to sign in'}</Link>}<Link to="/help">Help</Link></div>
+    </section>
+  </AuthFrame>;
+}
+
+function TemporaryPassword({destination}:{destination:string}) {
+  const {refresh,replaceSession}=useAcademic();
+  const navigate=useNavigate();
+  const [error,setError]=useState('');
+  const [pending,setPending]=useState(false);
+  async function change(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields=new FormData(event.currentTarget);
+    if(fields.get('password')!==fields.get('confirm')){setError('The new passwords must match.');return;}
+    setError('');setPending(true);
+    try {
+      await request('/password',{method:'POST',data:{previous:fields.get('previous'),password:fields.get('password'),accepted:fields.has('accepted'),termsVersion:policies.terms,privacyVersion:policies.privacy}});
+      await refresh();
+      navigate(destination,{replace:true});
+    } catch(error) {setError(humanError(error));}
+    finally {setPending(false);}
+  }
+  return <AuthFrame screen="signin" destination={destination} activity="privacy" onboarding={false}>
+    <section className="cs-auth-sheet" aria-label="Change temporary password">
+      <h1>Choose a new password</h1>
+      <p className="cs-auth-sub">Replace the temporary password before entering your organization’s workspace.</p>
+      <form aria-busy={pending} onSubmit={event=>void change(event)}>
+        <label>Temporary password<input name="previous" type="password" autoComplete="current-password" required/></label>
+        <label>New password<input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={128} required/></label>
+        <label>Confirm new password<input name="confirm" type="password" autoComplete="new-password" minLength={12} maxLength={128} required/></label>
+        <label className="cs-auth-check"><input name="accepted" type="checkbox" required/>
+          <span>I acknowledge the <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy notice</Link>.</span></label>
+        {error&&<p className="cs-auth-error" role="alert">{error}</p>}
+        <button type="submit" className="cs-auth-submit" disabled={pending}>Change password</button>
+        <button type="button" className="cs-auth-outline" disabled={pending} onClick={async()=>{
+          try { replaceSession(await request<AcademicSession>('/logout',{method:'POST'}));navigate('/signin',{replace:true}); }
+          catch(error){setError(humanError(error));}
+        }}>Sign out</button>
+      </form>
+    </section>
+  </AuthFrame>;
 }

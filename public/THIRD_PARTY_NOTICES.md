@@ -29,6 +29,10 @@ Both Basis files in Three.js 0.187.0 match the original Basis Universal 1.50.0 r
 
 Three.js also ships a standalone Zstd decoder. Its embedded Wasm matches the payload in `zstddec` releases 0.0.1, 0.0.2 and 0.1.0. Those releases carry identical MIT and BSD text. The vendored wrapper is identified by Three.js release r187.
 
+## Optional Firebase App Check
+
+The connected Firebase workspace can use the Firebase JavaScript SDK 13.4.0 for web attestation. The App and App Check modules and their Firebase runtime helpers use Apache 2.0. [Packaged license](third-party-licenses/npm/firebase-js-sdk-13.4.0-APACHE-2.0.txt) · [Release source](https://github.com/firebase/firebase-js-sdk/tree/firebase%4013.4.0)
+
 ## Bundled npm packages
 
 Package versions come from the lockfile and the production bundle module inventory. The Vite entry covers the generated modulepreload helper. Packages installed for authoring, testing or building retain the notices in their own distributions.
@@ -67,6 +71,7 @@ Package versions come from the lockfile and the production bundle module invento
 | `aria-hidden` | 1.2.6 | MIT | [License](third-party-licenses/npm/aria-hidden-1.2.6.txt) |
 | `framer-motion` | 14.9.0 | MIT | [License](third-party-licenses/npm/framer-motion-14.9.0.txt) |
 | `get-nonce` | 1.0.1 | MIT | [License](third-party-licenses/npm/get-nonce-1.0.1.txt) |
+| `libphonenumber-js` | 1.13.17 | MIT | [License](third-party-licenses/npm/libphonenumber-js-1.13.17.txt) · [Upstream numbering metadata attribution and Apache license](third-party-licenses/vendored/google-libphonenumber-metadata-APACHE-2.0.txt) |
 | `lucide-react` | 0.469.0 | ISC | [License](third-party-licenses/npm/lucide-react-0.469.0.txt) |
 | `motion` | 14.9.0 | MIT | [License](third-party-licenses/npm/motion-14.9.0.txt) |
 | `motion-dom` | 14.9.0 | MIT | [License](third-party-licenses/npm/motion-dom-14.9.0.txt) |

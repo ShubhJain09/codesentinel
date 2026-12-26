@@ -1,10 +1,9 @@
 import { BookOpen, ChevronDown, CodeXml, File, Folder, FolderGit2, GitBranch } from 'lucide-react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { NotFound } from '../pages';
 import { CopyButton, Syntax } from '../workspace/Evidence';
 import { findingHref, repoHref, scanHref, useFixtureWorkspace, type FixtureRepository } from '../workspace/fixture';
 import { Ledger, SeverityBars } from '../workspace/foundation';
-import { EmptyState, executionLabel, pendingReview, reportLabel, Time } from '../workspace/ui';
+import { NotFound, EmptyState, executionLabel, pendingReview, reportLabel, Time } from '../workspace/ui';
 import { FindingTable, PullList, ScanTable } from './shared';
 
 export const repoTabs = [

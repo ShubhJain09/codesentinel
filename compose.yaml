@@ -1,0 +1,63 @@
+services:
+  codesentinel:
+    build: .
+    init: true
+    cpus: 2.0
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 192
+    stop_grace_period: 45s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    ulimits:
+      core: 0
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      CS_PUBLIC_ORIGIN: "${CS_PUBLIC_ORIGIN:?Set the exact HTTPS evaluation origin}"
+      CS_REGISTRATION_CODE: "${CS_REGISTRATION_CODE:?Set a private evaluation code with at least 16 characters}"
+      CS_GITHUB_PUBLIC_READ: "${CS_GITHUB_PUBLIC_READ:-0}"
+      CS_GITHUB_REPOSITORIES: "${CS_GITHUB_REPOSITORIES:-}"
+      CS_GITHUB_TOKEN: "${CS_GITHUB_TOKEN:-}"
+      CS_GITHUB_APP_CLIENT_ID: "${CS_GITHUB_APP_CLIENT_ID:-}"
+      CS_GITHUB_APP_CLIENT_SECRET: "${CS_GITHUB_APP_CLIENT_SECRET:-}"
+      CS_GITHUB_APP_SLUG: "${CS_GITHUB_APP_SLUG:-}"
+      CS_GITHUB_APP_TOKEN_KEY: "${CS_GITHUB_APP_TOKEN_KEY:-}"
+      CS_GITHUB_APP_PUBLISH: "0"
+      CS_GITHUB_APP_CONTRIBUTIONS: "0"
+      CS_SCANNER_DISABLED: "1"
+      CS_STUDIO_RUNNER_SOCKET: ""
+      CS_DETECTIVE_PROVIDER: "${CS_DETECTIVE_PROVIDER:-}"
+      GROQ_API_KEY: "${GROQ_API_KEY:-}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      CS_DETECTIVE_MODEL: "${CS_DETECTIVE_MODEL:-}"
+      GOOGLE_OAUTH_CLIENT_ID: "${GOOGLE_OAUTH_CLIENT_ID:-}"
+      GOOGLE_OAUTH_CLIENT_SECRET: "${GOOGLE_OAUTH_CLIENT_SECRET:-}"
+      GITHUB_OAUTH_CLIENT_ID: "${GITHUB_OAUTH_CLIENT_ID:-}"
+      GITHUB_OAUTH_CLIENT_SECRET: "${GITHUB_OAUTH_CLIENT_SECRET:-}"
+      RESEND_API_KEY: "${RESEND_API_KEY:-}"
+      CS_SMTP_USER: "${CS_SMTP_USER:-}"
+      CS_SMTP_APP_PASSWORD: "${CS_SMTP_APP_PASSWORD:-}"
+      CS_SMS_LIVE_ENABLED: "${CS_SMS_LIVE_ENABLED:-0}"
+      CS_TWILIO_ACCOUNT_SID: "${CS_TWILIO_ACCOUNT_SID:-}"
+      CS_TWILIO_AUTH_TOKEN: "${CS_TWILIO_AUTH_TOKEN:-}"
+      CS_TWILIO_VERIFY_SERVICE_SID: "${CS_TWILIO_VERIFY_SERVICE_SID:-}"
+      CS_REQUIRE_PHONE: "0"
+      CS_REQUIRE_PHONE_FOR_EXISTING: "0"
+      CS_MAIL_FROM: "${CS_MAIL_FROM:-}"
+      CS_TOTP_ENCRYPTION_KEY: "${CS_TOTP_ENCRYPTION_KEY:-}"
+    ports:
+      - "127.0.0.1:${CS_EVAL_PORT:-5188}:5188"
+    volumes:
+      - evaluation_data:/data
+    restart: unless-stopped
+volumes:
+  evaluation_data:

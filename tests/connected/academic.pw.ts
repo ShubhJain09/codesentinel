@@ -1,0 +1,160 @@
+import { SEMGREP_VERSION } from '../../server/scanner.ts';
+import { randomUUID } from 'node:crypto';
+import { join } from 'node:path';
+import { expect, test } from '@playwright/test';
+import axe from 'axe-core';
+
+test('a server account can scan, review, edit, rescan and return to persisted results', async ({page})=>{
+  const crashes:string[]=[];
+  const badRequests:string[]=[];
+  page.on('pageerror', error=>crashes.push(error.message));
+  page.on('response',response=>{
+    if (response.status()>=400 && new URL(response.url()).origin===new URL(page.url()).origin) {
+      badRequests.push(new URL(response.url()).pathname+' '+response.status());
+    }
+  });
+  const user='submit-'+randomUUID().slice(0,8);
+  const email=user+'@example.test';
+  const password='Only-a-synthetic-passphrase!';
+  const proof=process.env.CS_ACADEMIC_EVIDENCE;
+  const main=page.getByRole('main');
+
+  await page.goto('/');
+  await page.getByRole('link',{name:'Open workspace',exact:true}).first().click();
+  await expect(page).toHaveURL(/\/signin$/);
+  await page.getByRole('link',{name:'Create account',exact:true}).click();
+  await page.getByLabel('Display name').fill('Academic submission');
+  await page.getByLabel('Username',{exact:true}).fill(user);
+  await expect(page.getByLabel('Date of birth')).toHaveCount(0);
+  await page.getByLabel('Email',{exact:true}).fill(email);
+  await page.getByLabel('Password',{exact:true}).fill(password);
+  await page.getByRole('checkbox',{name:/I acknowledge/}).check();
+  await page.getByRole('button',{name:'Create account',exact:true}).click();
+  await expect(main.getByRole('heading',{name:'Overview · Academic submission',level:1})).toBeVisible();
+  await expect(main.getByText('No scans yet.',{exact:false})).toBeVisible();
+  expect(await page.evaluate(()=>JSON.stringify({...localStorage,...sessionStorage}))).not.toMatch(/2000-01-01|Only-a-synthetic-passphrase/);
+
+  await main.getByRole('link',{name:'New scan',exact:true}).click();
+  await main.getByRole('button',{name:'Run Semgrep scan'}).click();
+  await expect(main.getByRole('heading',{name:'1 finding',exact:true})).toBeVisible();
+  await expect(main.getByText('Semgrep '+SEMGREP_VERSION,{exact:true})).toBeVisible();
+  if (proof) await page.screenshot({path:join(proof,'connected-scan.png'),fullPage:true});
+  const reportUrl=page.url();
+  await main.getByRole('link',{name:/codesentinel\.python\./}).click();
+  await expect(main.getByRole('heading',{name:'Source evidence'})).toBeVisible();
+  await expect(main.locator('.cs-case-meta').getByText(/flagged\.py:[1-9]/)).toBeVisible();
+  const findingUrl=page.url();
+  await main.getByRole('combobox',{name:'Decision',exact:true}).selectOption('accepted_risk');
+  await main.getByLabel('Rationale').fill('Recorded for the synthetic submission demonstration.');
+  await main.getByRole('button',{name:'Save decision'}).click();
+  await expect(main.getByText('Recorded for the synthetic submission demonstration.',{exact:true})).toBeVisible();
+
+  await main.getByRole('link',{name:'Investigate with Detective'}).click();
+  await main.getByRole('combobox',{name:'Finding question'}).selectOption('correct');
+  await main.getByRole('button',{name:'Explain finding'}).click();
+  await expect(main.getByRole('heading',{name:'Rule catalog guidance'})).toBeVisible();
+  await main.getByRole('link',{name:'Open in Studio'}).click();
+  const editor=main.getByRole('textbox',{name:'Edit flagged.py'});
+  await expect(editor).toBeVisible();
+  await editor.fill('def display(value):\n    return str(value)\n');
+  await main.getByRole('button',{name:'Proposed change'}).click();
+  await main.getByLabel('Proposed source').fill('def display(value):\n    return str(value).strip()\n');
+  await main.getByRole('button',{name:'Reject proposal'}).click();
+  await expect(editor).toHaveValue(/return str\(value\)\n/);
+  await main.getByRole('button',{name:'Proposed change'}).click();
+  await main.getByLabel('Proposed source').fill('def display(value):\n    return str(value).strip()\n');
+  await main.getByRole('button',{name:'Accept into working copy'}).click();
+  await expect(main.getByRole('heading',{name:'Diff against stored source'})).toBeVisible();
+  await expect(main.locator('pre.cs-academic-code').first()).toContainText(/\+ +return str\(value\)\.strip\(\)/);
+  await main.getByRole('button',{name:'Save checkpoint'}).click();
+  await expect(main.getByRole('region',{name:'Working copy editor'}).getByRole('status')).toHaveText('Checkpoint saved.');
+  await page.reload();
+  await expect(editor).toHaveValue(/return str\(value\)\.strip\(\)/);
+  if (proof) await page.screenshot({path:join(proof,'connected-studio.png'),fullPage:true});
+  await main.getByRole('button',{name:'Rescan working copy'}).click();
+  await expect(main.getByRole('heading',{name:'No rule matched'})).toBeVisible();
+  expect(page.url()).not.toBe(reportUrl);
+
+  await page.goto('/app/findings');
+  await main.getByText('Rule and file filters',{exact:true}).click();
+  await main.getByLabel('Rule',{exact:true}).fill('python');
+  await main.getByLabel('File',{exact:true}).fill('flagged.py');
+  await main.getByRole('combobox',{name:'Severity',exact:true}).selectOption('high');
+  await main.getByRole('tab',{name:/^Accepted risk/}).click();
+  await expect(main.getByRole('link',{name:/codesentinel\.python\./})).toBeVisible();
+  await main.getByRole('tab',{name:/^Open/}).click();
+  await expect(main.getByText('No findings match these filters.')).toBeVisible();
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(findingUrl);
+  await expect(main.getByText('Recorded for the synthetic submission demonstration.',{exact:true})).toBeVisible();
+  expect(await page.evaluate(()=> document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  const heading=main.getByRole('heading',{name:'Dynamic Python evaluation',level:1});
+  await expect(heading).toBeVisible();
+  expect(await heading.evaluate(element=>element.scrollWidth)).toBeLessThanOrEqual(await heading.evaluate(element=>element.clientWidth));
+  const evidence=main.getByRole('region',{name:'Scrollable source evidence'});
+  await evidence.focus();
+  await expect(evidence).toBeFocused();
+  // Install the test harness via Playwright without changing the server CSP.
+  await page.evaluate(axe.source);
+  const violations=await page.evaluate(async()=> (await window.axe.run('main',{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa']})).violations.map(v=>({id:v.id,elements:v.nodes.map(n=>n.target)})));
+  expect(violations).toEqual([]);
+  if (proof) await page.screenshot({path:join(proof,'connected-finding-mobile.png'),fullPage:true});
+
+  await page.goto('/app');
+  await expect(main.getByRole('img',{name:/2 started and 2 completed in this view/})).toBeVisible();
+  await expect(main.getByRole('link',{name:'0 Awaiting review',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:/^Account menu\b/}).click();
+  await page.getByRole('menuitem',{name:'Sign out'}).click();
+  await expect(page).toHaveURL(/\/signin$/);
+  await page.goto('/app/profile');
+  await expect(page).toHaveURL(/\/signin\?return=/);
+  await page.getByLabel('Email',{exact:true}).fill(email);
+  await page.getByLabel('Password',{exact:true}).fill(password);
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  await expect(main.getByRole('heading',{name:'Profile',level:1})).toBeVisible();
+  await expect(main.getByText('@'+user,{exact:true})).toBeVisible();
+  await main.getByRole('button',{name:'Edit profile'}).click();
+  await expect(main.getByLabel('Username',{exact:true})).toHaveValue(user);
+  expect(crashes).toEqual([]);
+  expect(badRequests).toEqual([]);
+});
+
+test('browser sample records timing, exports a redacted report and clears only local runs', async ({page})=>{
+  const requests:string[]=[];
+  page.on('request',request=>{
+    if (/\/api\/academic\/v1\/workspaces\//.test(request.url())) requests.push(new URL(request.url()).pathname);
+  });
+  const destination='/app/new-scan?repo=demo-auth-service&pr=12';
+  await page.goto('/app/sample?'+new URLSearchParams({return:destination}));
+  await expect(page).toHaveURL(url=>url.pathname+url.search===destination);
+  await page.getByRole('button',{name:'Run scan',exact:true}).click();
+  await expect(page).toHaveURL(/\/app\/scans\/scan-0004$/);
+  await page.reload();
+  await expect(page.getByRole('heading',{name:'Timeline'})).toBeVisible();
+  const pending=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export JSON'}).click();
+  const file=await pending;
+  const chunks:Buffer[]=[];
+  for await (const chunk of await file.createReadStream()) chunks.push(Buffer.from(chunk));
+  const result=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  expect(result.finishedAt).toBeTruthy();
+  expect(Date.parse(result.finishedAt)).toBeGreaterThanOrEqual(Date.parse(result.startedAt));
+  expect(result.findings).toHaveLength(5);
+  expect(result.findings.find((item:{rule:string})=>item.rule==='CS-001').evidence).toContain('••••••');
+
+  await page.goto('/app/scans/compare?base=scan-0003&head=scan-0004');
+  await expect(page.getByRole('heading',{name:'Recurring matches · 5'})).toBeVisible();
+  await page.evaluate(()=>window.localStorage.setItem('phase8-test-preference','preserve'));
+  await page.goto('/app/scans');
+  await page.getByRole('button',{name:'Clear local scan runs'}).click();
+  await page.getByRole('button',{name:'Confirm clear'}).click();
+  await expect(page.getByText('Local scan runs cleared.')).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('link',{name:'scan-0003',exact:true})).toBeVisible();
+  await expect(page.getByRole('link',{name:'scan-0004',exact:true})).toHaveCount(0);
+  expect(await page.evaluate(()=>window.localStorage.getItem('phase8-test-preference'))).toBe('preserve');
+  await page.goto(destination);
+  await page.getByRole('button',{name:'Run scan',exact:true}).click();
+  await expect(page).toHaveURL(/\/app\/scans\/scan-0005$/);
+  expect(requests).toEqual([]);
+});

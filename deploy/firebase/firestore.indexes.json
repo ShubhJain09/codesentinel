@@ -1,0 +1,45 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "scans",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "privateUserId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "startedAt",
+          "order": "DESCENDING"
+        }
+      ]
+    }
+  ],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "prepush",
+      "fieldPath": "input",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "contributionDrafts",
+      "fieldPath": "input",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "scans",
+      "fieldPath": "source",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "copies",
+      "fieldPath": "source",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "checkpoints",
+      "fieldPath": "source",
+      "indexes": []
+    }
+  ]
+}

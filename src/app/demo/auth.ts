@@ -15,7 +15,8 @@ const ttl = 8 * 60 * 60 * 1000;
 const rememberedTtl = 30 * 24 * 60 * 60 * 1000;
 const key = 'codesentinel.demo.account-session.v2';
 const directoryKey = 'codesentinel.demo.account-directory.v2';
-const sampleKey = 'codesentinel.demo.explicit-sample.v2';
+const sampleKey = import.meta.env.VITE_CS_PAGES === '1'
+  ? 'codesentinel.pages.explicit-sample.v1' : 'codesentinel.demo.explicit-sample.v2';
 const returning: Account = { id:'returning', provider:'email', name:'Ellis Morgan', username:'ellis-demo', eligibility:'eligible' };
 const incomplete: Account = { id:'incomplete', provider:'github', suggestedName:'Robin Vale', eligibility:'eligible' };
 const reserved = new Set(['admin','api','app','codesentinel','detective','help','root','security','settings','studio','support','system','www']);
