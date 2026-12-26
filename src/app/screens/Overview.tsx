@@ -13,7 +13,7 @@ import './core-v21.css';
 const day = 86_400_000;
 const dayLabel = new Intl.DateTimeFormat('en', { weekday: 'short', timeZone: 'UTC' });
 const fullDate = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-const shades = ['#ecedee', '#b4b7bb', '#7c7f85', '#4a4c50', '#383a3e'];
+export const overviewShades = ['#ecedee', '#b4b7bb', '#7c7f85', '#4a4c50', '#383a3e'];
 const lastAcknowledgedScan=new Map<string,string>();
 const filters = [['all', 'All'], ['findings', 'Findings'], ['failed', 'Failed']] as const;
 
@@ -34,18 +34,25 @@ function OverviewChart({ days, reports }: { days: number[]; reports: readonly Fi
     const pending = byDay.filter(({ finding }) => pendingReview(finding.review.history.findLast(event => Date.parse(event.at) < date + day)?.status ?? 'open'));
     return { total: byDay.length, open: pending.length };
   });
+  const latest=series.at(-1)!;
+  return <ActivityChart days={days} series={series} primary="Awaiting decision"
+    label={'Findings history. '+latest.open+' awaiting a decision, '+latest.total+' detected by the last day.'}/>;
+}
+
+export function ActivityChart({days,series,label,primary}:{
+  days:number[];series:{open:number;total:number}[];label:string;primary:string;
+}) {
   const max = Math.max(3, Math.ceil(Math.max(...series.map(step => step.total)) / 3) * 3);
   const x = (i: number) => 24 + i / (days.length - 1) * 356;
   const y = (n: number) => 142 - n / max * 118;
   const points = (key: 'open' | 'total') => series.map((step, i) => `${x(i)},${y(step[key])}`).join(' ');
-  const latest = series.at(-1)!;
-  return <svg className="cs-overview-chart" viewBox="0 0 400 176" role="img" aria-label={`Findings history. ${latest.open} awaiting a decision, ${latest.total} detected by the last day.`}>
+  return <svg className="cs-overview-chart" viewBox="0 0 400 176" role="img" aria-label={label}>
     <defs><linearGradient id="cs-overview-area" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#bbbfc4" stopOpacity=".14" /><stop offset="1" stopColor="#bbbfc4" stopOpacity="0" /></linearGradient></defs>
     {[0, max / 3, max * 2 / 3, max].map(t => <g key={t}><line x1="24" x2="380" y1={y(t)} y2={y(t)} stroke="#262729" /><text x="13" y={y(t) + 3} textAnchor="end">{t}</text></g>)}
     <polygon fill="url(#cs-overview-area)" points={`24,142 ${points('open')} 380,142`} />
     <polyline fill="none" stroke="#85888e" strokeDasharray="4 4" points={points('total')} />
     <polyline fill="none" stroke="#d4d6d9" points={points('open')} />
-    {series.map((step, i) => <circle key={i} cx={x(i)} cy={y(step.open)} r="2.2" fill="#161719" stroke="#d4d6d9"><title>{dayLabel.format(days[i]!)} · {step.open} awaiting decision</title></circle>)}
+    {series.map((step, i) => <circle key={i} cx={x(i)} cy={y(step.open)} r="2.2" fill="#161719" stroke="#d4d6d9"><title>{dayLabel.format(days[i]!)} · {step.open} {primary.toLowerCase()}</title></circle>)}
     {days.map((date, i) => (i % Math.ceil(days.length / 7) === 0 || i === days.length - 1) && <text key={date} x={x(i)} y="156" textAnchor="middle">{dayLabel.format(date)}</text>)}
   </svg>;
 }
@@ -120,7 +127,7 @@ export function Overview() {
     if (!counts[level]) return [];
     const start = angle;
     angle += counts[level] / awaiting.length * 360;
-    return [`${shades[i]} ${start}deg ${Math.max(start, angle - 2)}deg`, `#161719 ${Math.max(start, angle - 2)}deg ${angle}deg`];
+    return [`${overviewShades[i]} ${start}deg ${Math.max(start, angle - 2)}deg`, `#161719 ${Math.max(start, angle - 2)}deg ${angle}deg`];
   });
   return <div className="cs-overview">
     <section className="cs-overview-greeting">
@@ -162,7 +169,7 @@ export function Overview() {
       <div className="cs-overview-visuals"><OverviewChart days={days} reports={reports} />
         <div className="cs-overview-distribution"><div className="cs-overview-donut" aria-hidden="true" style={{ background: stops.length ? `conic-gradient(${stops.join(',')})` : '#2c2d30' }} />
           <div><span>Awaiting decision</span><strong>{awaiting.length}</strong><ul>{levels.map((level,i) => <li key={level}>
-            <i style={{ background: shades[i] }} />{SEVERITY_LABEL[level]}<b>{counts[level]}</b></li>)}</ul></div>
+            <i style={{ background: overviewShades[i] }} />{SEVERITY_LABEL[level]}<b>{counts[level]}</b></li>)}</ul></div>
         </div>
       </div>
       <p className="cs-chart-note">{recent.length} scans in the selected range · {latest.length - awaiting.length} decided · {account.signedIn?'Local workspace history':`Sample range ending ${fullDate.format(end)}`}</p>
