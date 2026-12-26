@@ -62,7 +62,7 @@ export function Repositories() {
           </div><div className="cs-core-row-aside">
             {latest ? <Link to={scanHref(latest.scan.id)}><ScanStatus state={repo.outcome} label={reportLabel(latest)} layout="inline" /></Link> : <ScanStatus state="unscanned" />}
             {latest && <small>Latest scan {latest.scan.id} · <Time iso={latest.scan.startedAt} /></small>}
-            <div><Link className="cs-button" to={`/app/detective?${links}`}>Ask Detective</Link><Link className="cs-button" to={`/app/studio?${links}`}>Open in Studio</Link></div>
+            <div><Link className="cs-button" aria-label={`Ask Detective for ${repo.name}`} to={`/app/detective?${links}`}>Ask Detective</Link><Link className="cs-button" aria-label={`Open in Studio for ${repo.name}`} to={`/app/studio?${links}`}>Open in Studio</Link></div>
           </div></li>;
       })}
     </ul>
