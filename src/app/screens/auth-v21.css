@@ -38,9 +38,13 @@
   & .cs-auth-sheet h1 { font-size:30px; line-height:1.12; letter-spacing:-.035em; font-weight:600; }
   & .cs-auth-sub { margin:10px 0 28px; font-size:15px; color:var(--cs-auth-muted); }
   & .cs-auth-sheet form { display:grid; gap:16px; }
+  & .cs-auth-provider-profile { display:flex; gap:12px; align-items:end; }
+  & .cs-auth-provider-profile label { flex:1; min-width:0; }
+  & .cs-auth-provider-profile img { flex:none; border-radius:50%; }
   & .cs-auth-providers { display:grid; gap:10px; }
-  & .cs-auth-providers a { display:flex; align-items:center; justify-content:center; gap:10px; height:42px; padding-inline:8px; border:1px solid var(--cs-auth-strong); border-radius:8px; color:var(--cs-auth-ink); background:#18191b; }
-  & .cs-auth-providers a:hover { background:#202123; text-decoration:none; }
+  & .cs-auth-providers :is(a,button) { display:flex; align-items:center; justify-content:center; gap:10px; height:42px; padding-inline:8px; border:1px solid var(--cs-auth-strong); border-radius:8px; color:var(--cs-auth-ink); background:#18191b; }
+  & .cs-auth-providers :is(a,button):not(:disabled):hover { background:#202123; text-decoration:none; }
+  & .cs-auth-providers button:disabled { opacity:.65; cursor:not-allowed; }
   & .cs-auth-divider { display:flex; align-items:center; gap:12px; font-size:12px; color:var(--cs-auth-muted); }
   & .cs-auth-divider::before,& .cs-auth-divider::after { content:''; border-top:1px solid #242527; flex:1; }
   & .cs-auth-sheet label { display:grid; gap:7px; font-size:13px; color:#c5c8cc; }
@@ -102,3 +106,29 @@
 }
 
 .cs-auth .cs-auth-suggest { color:var(--cs-auth-copper); text-decoration:underline; text-underline-offset:2px; overflow-wrap:anywhere; }
+
+.cs-auth {
+  & .cs-auth-sheet {
+    padding: clamp(23px,3.2vw,38px);
+    overflow-wrap: anywhere;
+  }
+  & .cs-auth-sheet .cs-auth-sub { margin-bottom: 20px; line-height: 1.6; }
+  & .cs-auth-sheet :is(.cs-auth-providers button,.cs-auth-submit) {
+    min-height: 42px;
+    height: auto;
+    white-space: normal;
+    padding-block: 8px;
+  }
+  & .cs-auth-sheet :is(.cs-auth-links,.cs-email-code-actions) { gap: 8px 14px; }
+  & .cs-auth-sheet .cs-auth-error {
+    padding-inline-start: 10px;
+    border-inline-start: 2px solid currentColor;
+  }
+  & .cs-auth-sheet [role="status"] { max-width: 58ch; }
+  & .cs-auth-sheet .cs-auth-provider-profile { align-items: center; }
+}
+@media (width < 520px) {
+  .cs-auth .cs-auth-layout { gap: 24px; }
+  .cs-auth .cs-auth-sheet { padding-inline: 18px; }
+  .cs-auth .cs-auth-footer { column-gap: 12px; row-gap: 8px; }
+}
