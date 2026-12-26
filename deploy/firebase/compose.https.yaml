@@ -1,0 +1,27 @@
+services:
+  codesentinel:
+    environment:
+      CS_FIREBASE_HOSTED: "1"
+      CS_FIREBASE_NAMESPACE: "${CS_FIREBASE_NAMESPACE:?Set a dedicated beta-* namespace}"
+      CS_FIREBASE_WEB_CONFIG: /run/codesentinel/firebase-web.json
+      CS_FIREBASE_ALLOWED_EMAILS: /run/codesentinel/firebase-allowed-emails
+      GOOGLE_APPLICATION_CREDENTIALS: /run/codesentinel/firebase-admin.json
+    volumes:
+      - type: bind
+        source: "${CS_FIREBASE_WEB_CONFIG_FILE:?Set the private Firebase Web JSON path}"
+        target: /run/codesentinel/firebase-web.json
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${CS_FIREBASE_ALLOWED_EMAILS_FILE:?Set the private Firebase email allowlist path}"
+        target: /run/codesentinel/firebase-allowed-emails
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${CS_FIREBASE_ADC_FILE:?Set the private Firebase service-account JSON path}"
+        target: /run/codesentinel/firebase-admin.json
+        read_only: true
+        bind:
+          create_host_path: false
