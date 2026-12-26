@@ -6,9 +6,8 @@ import { findingHref, repoHref, scanHref, useFixtureWorkspace, type FixtureFindi
 import { CopyButton, DiffStat, DiffView } from '../workspace/Evidence';
 import { ReviewActivity, ReviewDecision } from '../workspace/Review';
 import {
-  Breadcrumbs, EmptyState, KeyValue, MenuLink, OverflowMenu, PageHeader, ReviewLabel, ScanStatus, scanState, Severity, Tabs,
+  NotFound, Breadcrumbs, EmptyState, KeyValue, MenuLink, OverflowMenu, PageHeader, ReviewLabel, ScanStatus, scanState, Severity, Tabs,
 } from '../workspace/ui';
-import { NotFound } from '../pages';
 import { ScanTable } from './shared';
 import { useDemo } from '../demo/state';
 import { RepositoryBar } from './RepositoryDetail';

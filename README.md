@@ -2,26 +2,30 @@
 
 **Pre-merge security review for developers.**
 
-Follow a scanner match to the exact line and revision, inspect the evidence, and record a decision before the pull request merges.
+CodeSentinel connects a scanner finding to the exact file, line and revision, then helps a developer inspect evidence, review a proposed change and record a decision before merging.
 
 [![CI](https://github.com/ShubhJain09/codesentinel/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ShubhJain09/codesentinel/actions/workflows/ci.yml)
 
-[V2.1 prerelease](https://github.com/ShubhJain09/codesentinel/releases/tag/v2.1.0) · [Run locally](#run-locally) · [Character asset guide](docs/character-assets.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Run locally](#run-locally) · [Connected workspace guide](docs/connected-preview.md) · [V2.1 frontend milestone](https://github.com/ShubhJain09/codesentinel/releases/tag/v2.1.0) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-![CodeSentinel marketing site with the original 3D Code Detective between a code excerpt and its finding](docs/assets/homepage.webp)
+![CodeSentinel marketing site with the original 3D Code Detective beside a security finding](docs/assets/homepage.webp)
 
-## The review workflow
+## What you can do
 
-A scan tells you what matched. The reviewer still needs to know what changed, why the line was flagged, and what to do next.
+- **Review code:** browse supported sample repositories, branches, files and pull requests, or connect an individually authorized GitHub App grant in the connected workspace.
+- **Find and investigate:** run deterministic browser rules in the sample, or use pinned Semgrep rules for supported Python, JavaScript and TypeScript files in the connected workspace. Inspect redacted, revision-pinned evidence and record review decisions.
+- **Code Detective:** explore rule guidance, with optional external AI provider support in a configured connected installation.
+- **Studio:** review proposed edits, work with checkpoints, and inspect results from the optional private local execution runner.
+- **Account and workspace management:** local session and account flows, workspace membership, authorization, account security, and an evaluation Firebase authentication/profile integration.
+- **Review before publication:** prepare GitHub contribution payloads and review local Git changes. Publication is opt-in, scoped and approval-gated; it is not enabled in the hosted evaluation preview.
 
-1. **Scan a change.** Open a sample repository, branch, or pull request. The browser scanner checks supported sample or local input and reports matches, no matches, or a failed scan.
-2. **Inspect the evidence.** Open a finding to see the flagged line, pinned revision, rule, and scan coverage. Copy or export redacted evidence when needed.
-3. **Review a proposed edit.** In the local demonstration, Code Detective explains a sample finding and can draft a change. Open it in Studio to inspect the diff and edit the local working copy.
-4. **Record your decision.** Review history stays with the finding. Accepting risk requires a rationale. A no-match result applies to the checked input and rules.
+The browser sample uses fictional fixtures and requires no account, external provider, database or credentials.
 
 ## Run locally
 
-Use **Node.js 24** and npm. Clone the default branch, `main`, and start Vite.
+Use **Node.js 24.23.0 or a later Node.js 24 release** and npm.
+
+### Browser sample
 
 ```sh
 git clone https://github.com/ShubhJain09/codesentinel.git
@@ -30,39 +34,43 @@ npm ci
 npm run dev -- --host 127.0.0.1
 ```
 
-Open [localhost:5190](http://127.0.0.1:5190/) and select **Scan a sample PR**, or go straight to the [sample workspace](http://127.0.0.1:5190/app/sample). To try account setup, use **Demo credentials** on the [sign-in page](http://127.0.0.1:5190/signin).
+Open [the sample workspace](http://127.0.0.1:5190/app/sample) or start at [the homepage](http://127.0.0.1:5190/).
 
-Build to `dist/` and serve the production output at [localhost:5191](http://127.0.0.1:5191/).
+### Connected local workspace
+
+Install Semgrep CE 1.188.0 separately, then:
 
 ```sh
-npm run build
-npm run preview -- --host 127.0.0.1
+npm run build:full
+npm start
 ```
+
+Open [localhost:5188](http://127.0.0.1:5188). The default server binds to loopback and uses a local SQLite database. Create a local test account and start with a curated pull request. Optional providers require your own credentials. See the [connected workspace guide](docs/connected-preview.md) for configuration and test commands.
 
 ## Inside the workspace
 
-The Overview brings scan activity, repositories, and open findings together. Expand the other views to follow a finding into Detective and Studio.
+The screenshots below show the published V2.1 visual milestone; the full-stack preview retains its core experience and adds connected workflows.
 
-![Workspace Overview with findings history, sample repositories, and the Code Detective panel](docs/assets/overview.webp)
+![Workspace Overview with findings history, sample repositories and the Code Detective](docs/assets/overview.webp)
 
 <details>
 <summary>Finding investigation</summary>
 
-![Finding detail with the matched source line, scanner rule, and developer review controls](docs/assets/finding.webp)
+![Finding detail with matched source and reviewer controls](docs/assets/finding.webp)
 
 </details>
 
 <details>
 <summary>Code Detective</summary>
 
-![Code Detective with a fixture-backed conversation and a link to the selected finding](docs/assets/detective.webp)
+![Code Detective and a sample finding](docs/assets/detective.webp)
 
 </details>
 
 <details>
 <summary>Studio</summary>
 
-![Studio with a file explorer, an editable local working copy, and the expanded 3D assistant stage](docs/assets/studio.webp)
+![Studio with the file explorer, editable working copy and 3D assistant](docs/assets/studio.webp)
 
 </details>
 
@@ -70,35 +78,37 @@ The Overview brings scan activity, repositories, and open findings together. Exp
 
 | Layer | Implementation |
 | --- | --- |
-| Interface | React 19, TypeScript, React Router, Vite, scoped CSS, Radix UI, and Motion |
-| Scan and review | The [browser rule engine and review state](src/lib/) run against [sample data](src/data/) or local text. Review decisions persist in the browser. |
-| Demonstration services | [Local adapters](src/app/demo/) drive account setup, repository integration previews, working copies, and Studio environment states. |
-| 3D character | Three.js loads optimized GLB assets with KTX2/Basis textures and Meshopt. Ultra, Balanced, and Efficient tiers use adaptive resolution, offscreen suspension, and static fallbacks. [Character asset guide](docs/character-assets.md) |
+| Frontend | React, TypeScript, React Router, Vite, Radix UI and Motion |
+| 3D assistant | Three.js, optimized GLB assets, KTX2/Basis textures, Meshopt and adaptive quality |
+| Local service | Node.js HTTP, same-origin APIs, SQLite and pinned Semgrep CLI |
+| Identity and authorization | Local accounts, workspace grants, session security and an optional Firebase pilot |
+| GitHub | Separate sign-in and repository authorization, scoped access and revision-pinned review |
+| Studio | Optional separate local Docker runner accessed through a private Unix socket |
 
-**Implemented locally:** source browsing, deterministic scanning, evidence redaction and export, review history, and Studio editing and checkpoints.
+`src/site/` contains the marketing site; `src/app/` the sample and shared shell; `src/academic/` the connected workflows; `shared/` the contracts; `server/` the API and scanner; `studio-runner/` the isolated executor; and `tests/` the regression suites.
 
-**Demonstrated locally:** sign-in and onboarding, organization and administration workflows, GitHub connection, Detective responses, and Studio provisioning, terminal, and test controls.
-
-**Planned backend:** production authentication and tenant authorization, live GitHub and Semgrep integration, AI services, and isolated code execution.
-
-## Tests
-
-Install Google Chrome for the Playwright suite. Playwright starts Vite when no alternate origin is specified.
+## Verification
 
 ```sh
 npm run typecheck
 npm test
-node --test design/workspace/phase-6b/contracts/checks.mjs
-npm run test:browser -- --workers=1
+npm run test:contracts
+npm run build:full
 ```
 
-With the production preview running, use `CS_TEST_ORIGIN=http://127.0.0.1:5191 npm run test:browser -- --workers=1` to exercise the built app. The [V2.1 release notes](https://github.com/ShubhJain09/codesentinel/releases/tag/v2.1.0) record the milestone validation.
+For connected server and browser tests, install the pinned scanner. The [connected workspace guide](docs/connected-preview.md) covers additional optional suites and their prerequisites.
+
+## Release status
+
+**Full-stack academic preview (Phase 11).** This is not a hardened production SaaS or a guarantee that a repository is secure. Scanner coverage depends on the configured rules and submitted scope. Hosted publication and public Studio execution are disabled in the evaluation deployment. Firebase live credential configuration, optional execution and external provider integrations require independent operator setup and verification.
+
+The original software is MIT-licensed. Third-party components and artwork retain their respective terms and notices. See [LICENSE](LICENSE), [distribution notices](THIRD_PARTY_NOTICES.md) and the [character asset guide](docs/character-assets.md).
 
 ## Team
 
 CodeSentinel is a Product Development project at Polaris School of Technology.
 
 - **[Shubh Mohta](https://github.com/ShubhJain09)** — frontend and character runtime integration.
-- **[Harshvardhan Rajpurohit](https://github.com/harshvardhanrp)** — tests, engineering contracts, and asset tooling.
+- **[Harshvardhan Rajpurohit](https://github.com/harshvardhanrp)** — tests, engineering contracts and asset tooling.
 
-Both developers prepared the release documentation.
+Both developers prepared the release documentation. Existing contributor commits and issue history remain part of the project.

@@ -1,0 +1,184 @@
+.cs-app {
+  & .cs-management {
+    min-width: 0;
+    width: 100%;
+    padding-top: clamp(25px, 3.5vw, 46px);
+    padding-bottom: 56px;
+    overflow-wrap: anywhere;
+  }
+  & .cs-management :is(h1,h2,h3,h4) { text-wrap: balance; }
+  & .cs-management :is(.cs-management-heading,.cs-account-head) { margin-bottom: 28px; }
+  & .cs-management .cs-core-heading > div { min-width: 0; }
+  & .cs-management .cs-account-head > div { min-width: 0; }
+  & .cs-management .cs-account-avatar { flex: none; overflow: hidden; }
+  & .cs-management .cs-profile-avatar { max-width: 230px; overflow: hidden; }
+  & .cs-management .cs-profile-grid { grid-template-columns: minmax(170px,230px) minmax(0,790px); }
+  & .cs-management .cs-profile-aside > h2 { font-size: 24px; line-height: 1.16; margin-top: 18px; }
+  & .cs-management .cs-profile-aside > button { width: auto; }
+  & .cs-management .cs-profile-bio { white-space: pre-wrap; }
+  & .cs-management .cs-profile-organizations a, & .cs-management-link { color: var(--cs-copper); }
+  & .cs-management-section-head, & .cs-management-actions {
+    display: flex; align-items: center; gap: 9px 13px; flex-wrap: wrap;
+  }
+  & .cs-management-section-head { justify-content: space-between; margin-bottom: 10px; }
+  & .cs-management .cs-management-section-head > * { margin: 0; }
+  & .cs-management :is(.cs-accounts-pane,.cs-account-content,.cs-org-aside,.cs-org-grid > *, .cs-profile-content) { min-width: 0; }
+  & .cs-management .cs-account-ledger { margin-block: 14px; }
+  & .cs-management .cs-account-ledger > div { padding-block: 12px; }
+  & .cs-management .cs-account-ledger dd { margin: 0; }
+  & .cs-management .cs-account-ledger dd > :is(small,.cs-management-link,.cs-button) { display: block; margin-top: 6px; width: fit-content; }
+  & .cs-management :is(.cs-account-ledger dd small,.cs-management-rows small) { color: var(--cs-secondary); }
+  & .cs-management .cs-management-rows .cs-core-row { align-items: center; padding-inline: 12px; }
+  & .cs-management .cs-management-rows small { display: block; font-size: 12px; font-weight: 400; margin-top: 3px; }
+  & .cs-management .cs-management-nav { align-self: start; }
+  & .cs-management .cs-management-nav a[aria-current="location"] {
+    background: var(--cs-elevated); color: var(--cs-ink); box-shadow: inset 2px 0 var(--cs-copper);
+  }
+  & .cs-management .cs-management-nav svg { flex: none; }
+  & .cs-management .cs-account-content > .cs-security-section { margin-top: 36px; }
+  & .cs-management .cs-security-intro { padding-bottom: 17px; }
+  & .cs-management .cs-security-intro h2 { font-size: 23px; margin-bottom: 6px; }
+  & .cs-management .cs-security-section { border-top: 1px solid var(--cs-hairline); padding-block: 20px 24px; }
+  & .cs-management .cs-security-section :is(h2,h3) { font-size: 17px; margin-bottom: 9px; }
+  & .cs-management :is(.cs-security-intro,.cs-security-section,.cs-integration-identity) p { color: var(--cs-secondary); }
+  & .cs-management .cs-security-section > p { margin-bottom: 14px; }
+  & .cs-management .cs-security-section > ul + .cs-button { margin-top: 12px; }
+  & .cs-management :is(h2,h3)[tabindex="-1"] { scroll-margin-top: 18px; }
+  & .cs-management .cs-management-form { max-width: 620px; }
+  & .cs-management .cs-management-form :is(input,textarea,select) { color: var(--cs-ink); }
+  & .cs-management .cs-management-form :is(input,select) { min-height: 36px; }
+  & .cs-management .cs-management-form textarea { resize: vertical; }
+  & .cs-management .cs-management-form input[type="date"] { color-scheme: dark; }
+  & .cs-management .cs-management-fields {
+    display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,190px),1fr)); gap: 11px 14px;
+  }
+  & .cs-management :is(.cs-management-fields,.cs-management-inline) > label { display: grid; gap: 5px; color: var(--cs-silver); min-width: 0; }
+  & .cs-management .cs-management-inline { display: flex; align-items: end; gap: 8px; flex-wrap: wrap; }
+  & .cs-management .cs-management-inline > label { flex: 1 1 160px; }
+  & .cs-management .cs-management-feedback {
+    border-inline-start: 2px solid var(--cs-copper); padding: 7px 10px; color: var(--cs-ink); background: var(--cs-panel); margin: 10px 0;
+  }
+  & .cs-management .cs-management-feedback[data-state="error"] { border-color: var(--cs-danger, #e9968d); }
+  & .cs-management .cs-recovery-receipt { border: 1px solid var(--cs-border); background: var(--cs-panel); border-radius: 9px; padding: 14px; margin-top: 14px; }
+  & .cs-management .cs-recovery-receipt ul { display: grid; grid-template-columns: repeat(auto-fit,minmax(127px,1fr)); gap: 7px; padding: 11px 0; }
+  & .cs-management .cs-managed-identity { display: inline-flex; align-items: center; gap: 11px; min-width: 0; }
+  & .cs-management .cs-managed-identity .cs-account-avatar { width: 34px; height: 34px; border-radius: 9px; }
+  & .cs-management .cs-scope-tag { flex-shrink: 0; width: fit-content; }
+  & .cs-management .cs-management-table { min-width: 0; scrollbar-width: thin; }
+  & .cs-management .cs-management-table table { min-width: 0; }
+  & .cs-management-table td > small { display: block; color: var(--cs-secondary); margin-top: 4px; }
+  & .cs-management .cs-managed-role { min-width: 147px; display: flex; gap: 7px; align-items: center; }
+  & .cs-management .cs-managed-role select { min-width: 0; }
+  & .cs-management .cs-management-table td:last-child { vertical-align: middle; }
+  & .cs-management .cs-accounts-pane > :is(.cs-security-section,.cs-core-heading) { margin-top: 22px; }
+  & .cs-management .cs-org-aside form > p { margin-block: 0; }
+  & .cs-management .cs-org-directory .cs-core-panel { padding: 16px; }
+  & .cs-management .cs-org-grid h2 { margin-bottom: 7px; }
+  & .cs-management .cs-owner-scope { border-inline-start: 2px solid var(--cs-copper); padding-inline-start: 14px; }
+  & .cs-management .cs-control-band { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); border-block: 1px solid var(--cs-border); }
+  & .cs-management .cs-control-band > div { padding: 14px 12px; min-width: 0; }
+  & .cs-management .cs-control-band > div + div { border-inline-start: 1px solid var(--cs-hairline); }
+  & .cs-management .cs-control-band dt { font-size: 12px; color: var(--cs-secondary); }
+  & .cs-management .cs-control-band dd { margin: 0; font-variant-numeric: tabular-nums; font-size: 22px; }
+  & .cs-management .cs-rule-catalog { display: grid; grid-template-columns: minmax(220px,285px) minmax(0,770px); align-items: start; gap: 26px; }
+  & .cs-management .cs-rule-list { min-width: 0; }
+  & .cs-management .cs-rule-list nav { margin-top: 14px; border-top: 1px solid var(--cs-hairline); }
+  & .cs-management .cs-rule-list a {
+    display: flex; align-items: baseline; gap: 8px; padding: 9px 10px; min-width: 0;
+    border-bottom: 1px solid var(--cs-hairline); border-radius: 4px;
+  }
+  & .cs-management .cs-rule-list a:hover { background: var(--cs-hover); }
+  & .cs-management .cs-rule-list a[aria-current="page"] { background: var(--cs-elevated); box-shadow: inset 2px 0 var(--cs-copper); }
+  & .cs-management .cs-rule-list .cs-rule-name { min-width: 0; }
+  & .cs-management .cs-rule-list code { display: block; color: var(--cs-secondary); font: 11px var(--cs-mono); margin-top: 2px; }
+  & .cs-management .cs-rule-list .cs-rule-filters { display: grid; gap: 8px; }
+  & .cs-management .cs-rule-catalog .ws-detail { padding: 0; }
+  & .cs-management .cs-rule-catalog .ws-detail-head h2 { font-size: clamp(20px, 2.5vw, 27px); margin: 5px 0 9px; }
+  & .cs-management .cs-rule-catalog .ws-detail-facts { max-width: 440px; }
+  & .cs-management .cs-rule-catalog .ws-detail-section { padding-block: 13px; }
+  & .cs-management .cs-rule-catalog .ws-detail-section p { margin-top: 6px; }
+  & .cs-management .cs-rule-examples { display: grid; gap: 8px; }
+  & .cs-management .cs-rule-examples pre { margin: 4px 0 0; }
+}
+@media (width >= 1060px) {
+  .cs-app .cs-management .cs-management-nav { position: sticky; top: 16px; }
+}
+@media (width < 900px) {
+  .cs-app .cs-management .cs-profile-grid { grid-template-columns: minmax(150px,185px) minmax(0,1fr); gap: 22px; }
+}
+@media (width < 650px) {
+  .cs-app .cs-management { padding-inline: 16px; padding-top: 23px; }
+  .cs-app .cs-management .cs-account-head { column-gap: 10px; }
+  .cs-app .cs-management :is(.cs-profile-grid,.cs-rule-catalog) { grid-template-columns: minmax(0,1fr); gap: 24px; }
+  .cs-app .cs-management .cs-profile-avatar { width: 96px; border-radius: 14px; font-size: 35px; }
+  .cs-app .cs-management .cs-control-band { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .cs-app .cs-management .cs-control-band > div:nth-child(odd) { border-inline-start: 0; }
+  .cs-app .cs-management .cs-control-band > div:nth-child(n+3) { border-top: 1px solid var(--cs-hairline); }
+  .cs-app .cs-management .cs-management-table table { min-width: 395px; }
+  .cs-app .cs-management .cs-management-table :is(td,th) { padding-inline: 9px; }
+  .cs-app .cs-management .cs-rule-list nav { max-height: min(220px,40vh); overflow: auto; }
+}
+.cs-app .cs-management .cs-management-disclosure { margin: 14px 0; }
+.cs-app .cs-management .cs-management-disclosure > summary { cursor: pointer; width: fit-content; color: var(--cs-copper); }
+.cs-app .cs-management .cs-management-disclosure[open] > summary { margin-bottom: 12px; }
+.cs-app .cs-management .cs-platform .cs-account-content { min-width: 0; }
+.cs-app {
+  & .cs-management .cs-integration-lead {
+    display: grid; grid-template-columns: minmax(0,1.65fr) minmax(230px,1fr); align-items: start; gap: 20px; margin-bottom: 28px;
+  }
+  & .cs-management :is(.cs-integration-grant,.cs-integration-identity) { padding: 18px; min-width: 0; }
+  & .cs-management .cs-integration-identity { border-inline-start: 1px solid var(--cs-hairline); }
+  & .cs-management :is(.cs-integration-grant,.cs-integration-identity) h2 { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+  & .cs-management :is(.cs-integration-grant,.cs-integration-identity) p { margin: 9px 0 14px; }
+  & .cs-management .cs-integration-catalog > .cs-management-form { margin: 10px 0 14px; }
+  & .cs-management .cs-installation-permissions {
+    display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,175px),1fr)); gap: 0 12px; margin-block: 11px; border: 0;
+  }
+  & .cs-management .cs-installation-permissions > div { display: block; padding: 8px 0; }
+  & .cs-management .cs-installation-permissions dt { font-size: 12px; }
+  & .cs-management .cs-installation-permissions dd { margin-top: 4px; }
+}
+@media (width < 850px) {
+  .cs-app .cs-management .cs-integration-lead { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .cs-app .cs-management .cs-integration-identity { border-inline-start: 0; border-top: 1px solid var(--cs-hairline); padding-inline: 2px; }
+}
+
+.cs-app .cs-management .cs-installation-picker { max-width: 340px; margin-bottom: 12px; }
+
+.cs-app .cs-management .cs-rule-filters .ws-select-field select { width: 100%; }
+@media (width < 650px) {
+  .cs-app .cs-management.ws-rules-page .cs-scan-nav { flex-wrap: wrap; }
+  .cs-app .cs-management .cs-rule-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .cs-app .cs-management .cs-rule-filters .ws-search-field { grid-column: 1 / -1; }
+}
+
+.cs-app .cs-connected-profile {
+  & .cs-profile-tabs { margin-bottom: 20px; border-bottom: 1px solid var(--cs-hairline); }
+  & .cs-profile-tabs a { display: inline-flex; align-items: center; gap: 8px; }
+  & .cs-profile-band {
+    display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center;
+    gap: 14px 20px; padding: clamp(14px,2vw,24px); max-width: 1000px;
+  }
+  & .cs-profile-band .cs-profile-avatar {
+    width: clamp(58px,7.2vw,90px); border-radius: 50%; font-size: clamp(24px,3vw,36px);
+  }
+  & .cs-profile-band h2 { margin: 0; font-size: clamp(20px,2.2vw,25px); line-height: 1.25; }
+  & .cs-profile-band p { margin: 4px 0 0; color: var(--cs-secondary); }
+  & .cs-profile-ledgers { max-width: 1000px; margin-top: clamp(20px,3vw,36px); }
+  & .cs-profile-ledgers > section { padding-top: 12px; border-top: 1px solid var(--cs-hairline); }
+  & .cs-profile-ledgers .cs-core-rows + p { padding-top: 10px; }
+  & [data-connected="true"] { color: var(--cs-ok); }
+}
+@media (width < 520px) {
+  .cs-app .cs-connected-profile .cs-profile-band { grid-template-columns: auto minmax(0,1fr); }
+  .cs-app .cs-connected-profile .cs-profile-band > button { grid-column: 2; justify-self: start; }
+  .cs-app .cs-connected-profile .cs-profile-tabs { flex-wrap: wrap; }
+}
+
+.cs-app .cs-management {
+  & .cs-profile-edit { padding: clamp(14px,2.5vw,24px); border: 1px solid var(--cs-border); border-radius: var(--cs-card-radius); background: var(--cs-panel); }
+  & .cs-profile-edit h2 { margin-bottom: 12px; }
+  & .cs-profile-edit .cs-management-actions { padding-top: 12px; border-top: 1px solid var(--cs-hairline); }
+  &[data-console="owner"] .cs-account-head { background: var(--cs-panel); padding: 16px; border-block: 1px solid var(--cs-border); }
+  &[data-console="owner"] .cs-owner-ledger { margin-block: 16px; max-width: 640px; }
+}

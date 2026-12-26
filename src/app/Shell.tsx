@@ -1,22 +1,31 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import {
-  Activity, Bell, Box, Building2, Check, ChevronsUpDown, CircleDashed, CircleX, FileSearch, FolderGit2,
-  Gauge, House, KeyRound, LifeBuoy, ListChecks, LogIn, LogOut, Menu as MenuIcon, Palette, Plug, Search, Settings as SettingsIcon, User, Users, X,
+  Activity, Box, Building2, CircleDashed, CircleX, FileSearch, FolderGit2,
+  Gauge, GitPullRequest, House, KeyRound, LifeBuoy, ListChecks, LogIn, LogOut, Menu as MenuIcon, Palette, Plug, Search, Settings as SettingsIcon, User, Users, X,
 } from 'lucide-react';
-import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { activeWorkspace, selectWorkspace, useDemo } from './demo/state';
-import { ProfileAvatar } from './screens/Account';
+import { initials, ProfileAvatar } from './screens/Account';
+import { publicSpecimen } from './Access';
+import { CONNECTED, PAGES_CONNECTED, useAcademic } from '../academic/client';
+import { ConnectedAccountMenu, ConnectedSidebar, ConnectedSwitcher } from '../academic/Frame';
 import { leaveSample, signOut, useAuth } from './demo/auth';
 import { findingHref, repoHref, scanHref, useFixtureWorkspace } from './workspace/fixture';
-import { IconButton, WorkspaceMenu } from './workspace/foundation';
-import { reportLabel, Time } from './workspace/ui';
+import { IconButton } from './workspace/foundation';
+import { AccountControl, ActivityMenu, CommandPalette, WorkspacePicker, type ShellDestination } from './workspace/ShellControls';
+import {
+  ConnectedAccountControl, ConnectedHeaderActions, ConnectedNavigation, ConnectedWorkspacePicker, useWorkspaceChrome,
+} from '../academic/WorkspaceChrome';
+import { reportLabel } from './workspace/ui';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/jetbrains-mono';
 import './workspace/workspace.css';
 import './workspace/console.css';
 import './workspace/v21.css';
+
+const ConnectedWorkspace=lazy(()=>import('../academic/Workspace').then(module=>({default:module.ConnectedWorkspace})));
 
 const primary = [
   ['/app', 'Overview'],
@@ -39,10 +48,16 @@ const organization = [
 
 function activePrimary(pathname: string) {
   if (pathname.includes('/findings/')) return '/app/findings';
+  if (pathname.startsWith('/app/pull-requests/') || pathname.startsWith('/app/issues/')) return '/app/pulls';
+  if (pathname==='/app/pre-push') return '/app/repositories';
   if (/\/repositories\/[^/]+\/pulls\//.test(pathname)) return '/app/pulls';
-  if (pathname === '/app/new-scan') return '/app/scans';
+  if (pathname === '/app/new-scan' || pathname === '/app/builds') return '/app/scans';
   return primary.find(([to]) => pathname === to || (to !== '/app' && pathname.startsWith(to + '/')))?.[0];
 }
+
+const connectedPages:ShellDestination[]=primary.map(([to,title])=>({
+  to,title:to==='/app/scans'?'Scans and builds':title,kind:'Page',
+}));
 
 function Brand({ to = '/app', onNavigate }: { to?: string; onNavigate?: () => void }) {
   return <Link to={to} onClick={onNavigate} className="cs-brand" aria-label={to === '/' ? 'CodeSentinel homepage' : 'CodeSentinel workspace overview'}>
@@ -50,11 +65,16 @@ function Brand({ to = '/app', onNavigate }: { to?: string; onNavigate?: () => vo
   </Link>;
 }
 
-function PrimaryLinks({ pathname, close }: { pathname: string; close?: () => void }) {
+const setupNavigationIcons=[House,FolderGit2,GitPullRequest,FileSearch,CircleDashed,Search,Box];
+
+function PrimaryLinks({ pathname, close, connected = false, setup = false }: { pathname: string; close?: () => void; connected?: boolean; setup?:boolean }) {
   const active = activePrimary(pathname);
-  return <nav className="cs-primary" aria-label="Primary">{primary.map(([to, label]) =>
-    <Link key={to} to={to} onClick={close} aria-current={active === to ? 'page' : undefined}>{label}</Link>,
-  )}</nav>;
+  return <nav className={setup?'cs-setup-primary':'cs-primary'} aria-label="Primary">{primary.map(([to,label],index)=>{
+    if(PAGES_CONNECTED&&connected&&to!=='/app')return null;
+    const Icon=setupNavigationIcons[index];
+    return <Link key={to} to={to} onClick={close} aria-current={active===to?'page':undefined}>{setup&&Icon&&<Icon size={19} aria-hidden="true"/>}
+      {connected&&to==='/app/scans'?'Scans and builds':label}</Link>;
+  })}</nav>;
 }
 
 function SidebarGroups({ pathname, close }: { pathname: string; close?: () => void }) {
@@ -93,39 +113,19 @@ function WorkspaceSwitcher() {
   const state=useDemo();
   const org=activeWorkspace(state);
   const navigate=useNavigate();
-  return <WorkspaceMenu align="start" label="Switch workspace" className="cs-workspace-menu"
-    trigger={<button type="button" className="cs-workspace-switch" aria-label="Switch workspace">
-      <span className="cs-workspace-tile" aria-hidden="true">{org.name[0]}</span>
-      <span className="cs-workspace-name"><strong>{org.name}</strong><small>Local · this browser</small></span>
-      <ChevronsUpDown size={14} aria-hidden="true" />
-    </button>}>
-    <Menu.Label className="cs-menu-label">Switch workspace</Menu.Label>
-    <Menu.RadioGroup value={org.id} onValueChange={id=>{selectWorkspace(id);navigate('/app');}}>
-      {state.orgs.map(item=><Menu.RadioItem key={item.id} value={item.id} className={`cs-menu-item ${item.id===org.id?'cs-current-workspace':''}`}>
-        <span className="cs-workspace-tile" aria-hidden="true">{item.name[0]}</span>
-        <span><strong>{item.name}</strong><small>{item.repos.length} sample repositories</small></span>
-        <Menu.ItemIndicator><Check size={15} aria-hidden="true" /></Menu.ItemIndicator>
-      </Menu.RadioItem>)}
-    </Menu.RadioGroup>
-    <Menu.Separator className="cs-menu-separator" />
-    <Menu.Item className="cs-menu-item" asChild><Link to="/app/orgs"><Building2 size={15} aria-hidden="true" />All organizations</Link></Menu.Item>
-  </WorkspaceMenu>;
+  return <WorkspacePicker selected={{id:org.id,name:org.name,detail:'Local · this browser'}}
+    choices={state.orgs.map(item=>({id:item.id,name:item.name,detail:item.repos.length+' sample repositories'}))}
+    choose={id=>{selectWorkspace(id);navigate('/app');}} />;
 }
 
 function Notifications() {
   const { reports } = useFixtureWorkspace();
-  return <WorkspaceMenu label="Notifications" className="cs-notifications-menu"
-    trigger={<IconButton aria-label="Notifications" title="Notifications"><Bell size={18} aria-hidden="true" /></IconButton>}>
-    <Menu.Label className="cs-notifications-title">Notifications <small>Recent sample activity</small></Menu.Label>
-    {!reports.length && <Menu.Label className="cs-menu-label">No notifications yet</Menu.Label>}
-    {reports.slice(0, 4).map(report => <Menu.Item key={report.scan.id} className="cs-menu-item cs-notification" asChild>
-      <Link to={scanHref(report.scan.id)}>
-        <span aria-hidden="true" /><span>{report.scan.id} · {report.pr.repo} #{report.pr.number}
-          <small>{reportLabel(report)} · <Time iso={report.scan.startedAt} /></small>
-        </span>
-      </Link>
-    </Menu.Item>)}
-  </WorkspaceMenu>;
+  return <ActivityMenu label="Recent sample activity" items={reports.map(report=>({
+    to:scanHref(report.scan.id),
+    title:report.scan.id+' · '+report.pr.repo+' #'+report.pr.number,
+    detail:reportLabel(report),
+    time:report.scan.startedAt,
+  }))}/>;
 }
 
 function AccountMenu() {
@@ -141,12 +141,7 @@ function AccountMenu() {
     ['/app/settings#settings-appearance','Appearance',Palette],
     ['/app/settings?section=usage','Usage',Gauge],['/console/admin','Platform demonstrations',Activity],['/help','Help and documentation',LifeBuoy],
   ] as const;
-  return <WorkspaceMenu label="Account menu" className="cs-account-menu"
-    trigger={<IconButton className="cs-avatar" aria-label="Account menu" title="Account menu">{avatar}</IconButton>}>
-    <Menu.Label className="cs-account-summary"><span className="cs-avatar" aria-hidden="true">{avatar}</span>
-      <span><strong>{name}</strong><small>{state.signedIn?`@${state.profile.username} · Demo`:'Sample workspace · this browser'}</small></span>
-    </Menu.Label>
-    <Menu.Separator className="cs-menu-separator" />
+  return <AccountControl name={name} description={state.signedIn?'@'+state.profile.username+' · Demo':'Sample workspace · this browser'} avatar={avatar} avatarText={showProfile?initials(name):''}>
     {links.map(([to,label,Icon])=><Menu.Item key={to} className="cs-menu-item" asChild><Link to={to}><Icon size={15} aria-hidden="true"/>{label}</Link></Menu.Item>)}
     <Menu.Item className="cs-menu-item" onSelect={()=>{selectWorkspace('personal');navigate('/app');}}><House size={15} aria-hidden="true"/>Personal workspace</Menu.Item>
     <Menu.Separator className="cs-menu-separator" />
@@ -157,77 +152,19 @@ function AccountMenu() {
       <LogOut size={15} aria-hidden="true"/>{state.signedIn ? 'Sign out' : 'Leave sample workspace'}
     </Menu.Item> : null}
     {!state.signedIn && <Menu.Item className="cs-menu-item" asChild><Link to="/app/enter"><LogIn size={15} aria-hidden="true"/>Sign in</Link></Menu.Item>}
-  </WorkspaceMenu>;
+  </AccountControl>;
 }
 
 function CommandSearch() {
-  const { findings, repositories, reports } = useFixtureWorkspace();
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState('');
-  const input = useRef<HTMLInputElement>(null);
-  const results = useRef<HTMLDivElement>(null);
-  const changeOpen = (next: boolean) => { setOpen(next); if (next) setQuery(''); };
-
-  useEffect(() => {
-    function handleShortcut(event: globalThis.KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        setOpen(current => !current);
-        setQuery('');
-      }
-    }
-    window.addEventListener('keydown', handleShortcut);
-    return () => window.removeEventListener('keydown', handleShortcut);
-  }, []);
-
-  const commands = [
-    ...primary.map(([to, title]) => ({ to, title, kind: 'Page' })),
-    { to: '/app/new-scan', title: 'New scan', kind: 'Command' },
-    ...organization.flatMap(({ to, label }) => to ? [{ to, title: label, kind: 'Page' }] : []),
-    ...repositories.map(repo => ({ to: repoHref(repo.name), title: repo.name, kind: 'Repository' })),
-    ...findings.map(f => ({ to: findingHref(f.scanId, f.fingerprint), title: `${f.rule.id} · ${f.rule.name}`, kind: 'Finding', extra: f.path })),
-    ...reports.map(r => ({ to: scanHref(r.scan.id), title: `${r.scan.id} · ${r.pr.repo} #${r.pr.number}`, kind: 'Scan' })),
-  ];
-  const trimmed = query.trim();
-  const matches = commands.filter(item => `${item.title} ${item.kind} ${'extra' in item ? item.extra : ''}`.toLowerCase().includes(trimmed.toLowerCase()));
-  if (trimmed) matches.push({ to: `/app/findings?${new URLSearchParams({ q: trimmed })}`, title: `Search all findings for “${trimmed}”`, kind: 'Search' });
-
-  function navigateResults(event: KeyboardEvent) {
-    if (!['ArrowDown', 'ArrowUp', 'Enter'].includes(event.key)) return;
-    const links = [...(results.current?.querySelectorAll('a') ?? [])];
-    if (!links.length) return;
-    if (event.key === 'Enter') {
-      if (event.target === input.current) { event.preventDefault(); links[0]?.click(); }
-      return;
-    }
-    event.preventDefault();
-    const index = links.indexOf(document.activeElement as HTMLAnchorElement);
-    if (event.key === 'ArrowUp' && index === 0) input.current?.focus();
-    else links[index < 0 ? (event.key === 'ArrowDown' ? 0 : links.length - 1) : (index + (event.key === 'ArrowDown' ? 1 : -1)) % links.length]?.focus();
-  }
-
-  return <Dialog.Root open={open} onOpenChange={changeOpen}>
-    <Dialog.Trigger asChild>
-      <button type="button" className="cs-search-trigger" aria-label="Search or jump to" title="Search or jump to (⌘K or Ctrl+K)">
-        <Search size={15} aria-hidden="true" /><span>Search or jump to…</span><kbd aria-hidden="true">⌘K</kbd>
-      </button>
-    </Dialog.Trigger>
-    <Dialog.Portal>
-      <Dialog.Overlay className="cs-veil" />
-      <Dialog.Content className="cs-portal cs-palette" aria-describedby={undefined}
-        onOpenAutoFocus={event => { event.preventDefault(); input.current?.focus(); }} onKeyDown={navigateResults}>
-        <Dialog.Title className="visually-hidden">Command palette</Dialog.Title>
-        <div className="cs-palette-field"><Search size={16} aria-hidden="true" />
-          <input ref={input} type="search" aria-label="Jump to a page, repository, finding or command"
-            placeholder="Jump to a page, repository, finding or command" value={query} onChange={event => setQuery(event.currentTarget.value)} />
-          <Dialog.Close className="cs-key-close" aria-label="Close command palette">esc</Dialog.Close>
-        </div>
-        <div className="cs-palette-results" ref={results}>{matches.slice(0, 14).map(({ to, title, kind }) =>
-          <Link to={to} key={to} onClick={() => setOpen(false)}><span>{title}</span><small>{kind}</small></Link>,
-        )}</div>
-      </Dialog.Content>
-    </Dialog.Portal>
-  </Dialog.Root>;
+  const { findings, repositories, reports }=useFixtureWorkspace();
+  return <CommandPalette commands={[
+    ...primary.map(([to,title])=>({to,title,kind:'Page'})),
+    {to:'/app/new-scan',title:'New scan',kind:'Command'},
+    ...organization.map(({to,label})=>({to,title:label,kind:'Page'})),
+    ...repositories.map(repo=>({to:repoHref(repo.name),title:repo.name,kind:'Repository'})),
+    ...findings.map(f=>({to:findingHref(f.scanId,f.fingerprint),title:f.rule.id+' · '+f.rule.name,kind:'Finding',extra:f.path})),
+    ...reports.map(r=>({to:scanHref(r.scan.id),title:r.scan.id+' · '+r.pr.repo+' #'+r.pr.number,kind:'Scan'})),
+  ]}/>;
 }
 
 const desktop = '(min-width: 900px)';
@@ -241,11 +178,22 @@ const sidebarExpandedByDefault = () => window.matchMedia(expanded).matches;
 
 export function AppShell() {
   const account=useDemo();
+  const connected=useAcademic();
+  const {sample}=useAuth();
   const [sidebar, setSidebar] = useState<'open' | 'collapsed'>();
   const [drawer, setDrawer] = useState(false);
   const expandedByDefault = useSyncExternalStore(subscribeSidebarBreakpoint, sidebarExpandedByDefault);
   const expandedSidebar = sidebar ? sidebar === 'open' : expandedByDefault;
   const { pathname, hash } = useLocation();
+  const membership=connected.session.workspaces.find(workspace=>workspace.id===connected.workspaceId);
+  const live = CONNECTED && !sample && !!connected.session.account && !!membership &&
+    (pathname==='/app'||pathname.startsWith('/app/')||pathname.startsWith('/console/')) && !publicSpecimen(pathname);
+  const settingUp=live&&pathname==='/app/complete-profile';
+  const liveChrome=live&&!settingUp?membership:undefined;
+  const chrome=useWorkspaceChrome(liveChrome?.id??'');
+  const sidebarContent=(close?:()=>void)=>liveChrome
+    ? <ConnectedNavigation workspace={liveChrome} chrome={chrome} pathname={pathname} close={close}/>
+    : settingUp?<ConnectedSidebar close={close}/>:<SidebarGroups pathname={pathname} {...(close?{close}:{})}/>;
   const main = useRef<HTMLElement>(null);
   const closeDrawer = () => setDrawer(false);
 
@@ -278,8 +226,11 @@ export function AppShell() {
     else document.getElementById(hash.slice(1))?.scrollIntoView();
   }, [pathname, hash]);
 
-  const flowing = ['/app', '/app/repositories', '/app/pulls', '/app/orgs', '/app/integrations'].includes(pathname) || pathname.startsWith('/console/');
-  return <div className="ws-frame cs-app" data-workspace-theme="dark" data-reduce-motion={Boolean(account.prefs['reduce-workspace-motion'])} data-ligatures={Boolean(account.prefs['code-ligatures'])} data-sidebar={expandedSidebar ? 'open' : 'collapsed'}>
+  const flowing = ['/app', '/app/repositories', '/app/pulls', '/app/orgs', '/app/integrations', '/app/firebase-workspace', '/app/pre-push', '/app/pull-requests/compose', '/app/issues/compose', '/app/pull-requests/review'].includes(pathname) || pathname.startsWith('/console/');
+  const shellClass=settingUp?' cs-setup-shell':liveChrome?' cs-connected-shell':'';
+  return <div className={'ws-frame cs-app'+shellClass} data-workspace-theme="dark"
+    data-reduce-motion={!live&&Boolean(account.prefs['reduce-workspace-motion'])}
+    data-ligatures={!live&&Boolean(account.prefs['code-ligatures'])} data-sidebar={expandedSidebar?'open':'collapsed'}>
     <a href="#workspace-main" className="skip-link">Skip to workspace content</a>
     <header className="cs-header">
       <div className="cs-brand-cell">
@@ -294,22 +245,33 @@ export function AppShell() {
               <div className="cs-drawer-head"><Brand onNavigate={closeDrawer} /><Dialog.Close asChild>
                 <IconButton aria-label="Close workspace menu"><X size={18} aria-hidden="true" /></IconButton>
               </Dialog.Close></div>
-              <PrimaryLinks pathname={pathname} close={closeDrawer} />
-              <SidebarGroups pathname={pathname} close={closeDrawer} />
+              <PrimaryLinks pathname={pathname} close={closeDrawer} connected={live} />
+              {sidebarContent(closeDrawer)}
             </Dialog.Content>
           </Dialog.Portal>
         </Dialog.Root>
         <Brand />
       </div>
-      <WorkspaceSwitcher />
-      <PrimaryLinks pathname={pathname} />
-      <div className="cs-header-tools"><CommandSearch /><Notifications /><AccountMenu /></div>
+      {liveChrome?<ConnectedWorkspacePicker workspace={liveChrome}/>:settingUp?<ConnectedSwitcher/>:<WorkspaceSwitcher/>}
+      {!settingUp&&<PrimaryLinks pathname={pathname} connected={live} />}
+      <div className="cs-header-tools">
+        {liveChrome&&connected.session.account
+          ? <><ConnectedHeaderActions key={liveChrome.id} workspace={liveChrome} chrome={chrome} pages={connectedPages}/>
+              <ConnectedAccountControl key={connected.session.account.id} account={connected.session.account}/></>
+          : settingUp?<ConnectedAccountMenu/>:<><CommandSearch/><Notifications/><AccountMenu/></>}
+      </div>
     </header>
     <div className="cs-body">
-      <aside className="cs-sidebar" id="cs-sidebar" aria-label="Workspace navigation"><SidebarGroups pathname={pathname} /></aside>
+      <aside className="cs-sidebar" id="cs-sidebar" aria-label="Workspace navigation">
+        {settingUp&&<PrimaryLinks pathname={pathname} connected setup/>}{sidebarContent()}
+      </aside>
       <main className="ws-main cs-main" id="workspace-main" ref={main} tabIndex={-1}>
-        <Outlet />
-        {flowing && <footer className="cs-footer"><Brand to="/" /><span>© 2026 CodeSentinel · {account.signedIn?'Local demonstration':'Sample workspace'}</span>
+        {PAGES_CONNECTED&&(sample||publicSpecimen(pathname))&&
+          <p className="cs-core-message" role="note">Browser sample. Activity stays in this browser.</p>}
+        <Suspense fallback={<p className="cs-core-message" role="status">Loading workspace page…</p>}>
+          {live?<ConnectedWorkspace workspaceId={connected.workspaceId} key={connected.workspaceId}/>:<Outlet />}
+        </Suspense>
+        {flowing && <footer className="cs-footer"><Brand to="/" /><span>© 2026 CodeSentinel · {live?(PAGES_CONNECTED?'Connected preview':'Connected academic workspace'):account.signedIn?'Local demonstration':'Sample workspace'}</span>
           <nav aria-label="Footer"><Link to="/docs">Documentation</Link><Link to="/changelog">Changelog</Link><Link to="/help">Support</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></nav>
         </footer>}
       </main>

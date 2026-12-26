@@ -5,9 +5,9 @@ import { executionLabel, reportLabel, Time } from '../workspace/ui';
 
 const areas = [['/app/scans','Scan history'],['/app/new-scan','New scan'],['/app/scans/compare','Compare'],['/app/rules','Security rules']] as const;
 
-export function ScanNav() {
+export function ScanNav({hideNew=false}:{hideNew?:boolean}={}) {
   const { pathname } = useLocation();
-  return <nav className="cs-subnav cs-scan-nav" aria-label="Scan workspace">{areas.map(([to,label])=>
+  return <nav className="cs-subnav cs-scan-nav" aria-label="Scan workspace">{areas.filter(([to])=>!hideNew||to!=='/app/new-scan').map(([to,label])=>
     <Link key={to} to={to} aria-current={(pathname === to || (to==='/app/scans' && pathname.startsWith('/app/scans/') && !pathname.endsWith('/compare'))) ? 'page':undefined}>{label}</Link>)}</nav>;
 }
 
@@ -69,6 +69,7 @@ export function ReportExports({ report }: { report: FixtureReport }) {
   };
   const json = () => download(`${report.scan.id}.json`, JSON.stringify({
     scan: report.scan.id, origin:report.scan.origin, repo: report.pr.repo, pull: report.pr.number,
+    startedAt:report.scan.startedAt, finishedAt:report.scan.finishedAt??null,
     execution: executionLabel(report), outcome: report.outcome.kind, coverage: report.coverage, findings:rows,
   },null,2),'application/json');
   const csv = () => download(`${report.scan.id}.csv`,
