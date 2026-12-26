@@ -194,6 +194,7 @@ test('axe across the expanded application',async({page})=>{
   for(const route of ['/app','/app/repositories/demo-auth-service','/app/detective','/app/studio','/signin','/app/profile','/app/settings',
     '/app/org','/console/admin?preview=admin','/terms']) {
     await page.goto(route);
+    await expect(page.getByRole('main').getByRole('heading',{level:1}).first()).toBeVisible();
     await page.addScriptTag({content:axeCore.source});
     const issues=await page.evaluate(async()=>{
       const results=await axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21aa','best-practice']});

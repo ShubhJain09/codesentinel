@@ -33,6 +33,7 @@ export interface ReviewEvent {
 interface State {
   reviews: Record<string, { status: ReviewStatus; history: ReviewEvent[] }>;
   scans: ScanRecord[];
+  lastScanNumber?: number;
   storage: 'ok' | 'unavailable';
 }
 
@@ -41,6 +42,7 @@ export interface ScanRecord {
   repo: string;
   pr: number;
   startedAt: string;
+  finishedAt?: string;
   origin: 'sample' | 'local';
 }
 
@@ -61,6 +63,7 @@ function load(): State {
     return {
       reviews: p.reviews && typeof p.reviews === 'object' ? p.reviews : {},
       scans: Array.isArray(p.scans) ? p.scans.filter((s) => s.origin === 'local') : [],
+      ...(typeof p.lastScanNumber === 'number' && Number.isSafeInteger(p.lastScanNumber) ? { lastScanNumber: p.lastScanNumber } : {}),
       storage: 'ok',
     };
   } catch {
@@ -74,7 +77,7 @@ const listeners = new Set<() => void>();
 function commit(next: State): boolean {
   let ok = true;
   try {
-    window.localStorage.setItem(KEY, JSON.stringify({ reviews: next.reviews, scans: next.scans }));
+    window.localStorage.setItem(KEY, JSON.stringify({ reviews: next.reviews, scans: next.scans, lastScanNumber: next.lastScanNumber }));
   } catch {
     ok = false;
   }
@@ -114,16 +117,31 @@ export function findScan(s: State, id: string): ScanRecord | undefined {
   return allScans(s).find((x) => x.id === id);
 }
 
+function lastScanNumber() {
+  return state.scans.reduce((last, scan) => {
+    const number = Number(scan.id.slice('scan-'.length));
+    return Number.isSafeInteger(number) ? Math.max(last, number) : last;
+  }, Math.max(SAMPLE_SCANS.length, state.lastScanNumber ?? 0));
+}
+
 export function recordScan(pr: PullRequest): ScanRecord {
+  const number = lastScanNumber() + 1;
+  const startedAt = new Date().toISOString();
+  resultFor(pr);
   const rec: ScanRecord = {
-    id: `scan-${String(SAMPLE_SCANS.length + state.scans.length + 1).padStart(4, '0')}`,
+    id: `scan-${String(number).padStart(4, '0')}`,
     repo: pr.repo,
     pr: pr.number,
-    startedAt: new Date().toISOString(),
+    startedAt,
+    finishedAt: new Date().toISOString(),
     origin: 'local',
   };
-  commit({ ...state, scans: [...state.scans, rec] });
+  commit({ ...state, scans: [...state.scans, rec], lastScanNumber: number });
   return rec;
+}
+
+export function clearLocalScans(): boolean {
+  return commit({ ...state, scans: [], lastScanNumber: lastScanNumber() });
 }
 
 const cache = new Map<string, ScanResult>();

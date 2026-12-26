@@ -61,7 +61,7 @@ export function Platform({ console:kind }: {console:'admin'|'owner'}) {
         ['Demo engineering',3,'Region A','Active'],['Demo review',2,'Region B','Active'],
       ]}/>}
       {id==='jobs'&&<DemoTable label="Demo scanner jobs" heads={['Job','Queue','Execution','Action']} rows={[
-        ['demo-job-01','Scanner',String(state.prefs[key('job')]??'Failed'),<button className="cs-button" type="button" onClick={()=>change('job','Queued preview','Queued sample job retry')}>Retry preview</button>],
+        ['demo-job-01','Scanner',String(state.prefs[key('job')]??'Failed'),<button className="cs-button" type="button" onClick={()=>change('job','Queued preview','Queued sample job retry')} disabled={state.prefs[key('job')]==='Queued preview'}>{state.prefs[key('job')]==='Queued preview'?'Queued':'Retry preview'}</button>],
       ]}/>}
       {id==='sandboxes'&&<DemoTable label="Demo sandboxes" heads={['Sandbox','Runtime','State','Action']} rows={[
         ['demo-environment-a','Node 20',state.prefs[key('stopped')]?'Stopped':'Running preview',
