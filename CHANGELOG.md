@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## Unreleased — Full-stack academic preview
+
+- Restored the Phase 11 connected source alongside the existing public sample and preserved current public history, including the navigation fix in PR #121.
+- Consolidated the connected frontend by feature and separated workspace authorization, scan records, reporting and runtime configuration from the HTTP dispatcher.
+- Added documented local commands for isolated integration, Firebase emulator, browser, authorization and Studio tests.
+- Updated evaluation packaging to include the complete server runtime and copy only approved browser artifacts and notices.
+- Documented the Firebase and SQLite hybrid, the local execution boundary and the rollout gates for public access and publication.
 
 - Refined the README and repository branding with milestone screenshots, setup instructions, and contributor credits. [PR #2](https://github.com/ShubhJain09/codesentinel/pull/2)
 - Added Node.js 24 GitHub Actions CI for pull requests, pushes to `main`, and manual runs. CI checks TypeScript, application tests, engineering contracts, the production build, and Chromium behavior against that build. [PR #3](https://github.com/ShubhJain09/codesentinel/pull/3)
