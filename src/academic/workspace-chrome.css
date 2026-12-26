@@ -1,0 +1,33 @@
+.cs-connected-shell .cs-workspace-name strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs-connected-shell .cs-avatar-art {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border-radius: inherit;
+}
+.cs-connected-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.cs-portal .cs-account-summary > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cs-connected-shell .cs-connected-nav-status {
+  padding-block: 4px;
+}
+/* Leave room for the full connected navigation and workspace name on smaller desktops. */
+@media (max-width: 1519px) {
+  .cs-app.cs-connected-shell .cs-search-trigger {
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+  .cs-app.cs-connected-shell .cs-search-trigger :is(span, kbd) { display: none; }
+}

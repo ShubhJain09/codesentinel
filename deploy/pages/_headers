@@ -1,0 +1,19 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+/signin
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://apis.google.com 'sha256-3CS6Fo9HvzZScl5fomdyzEcP9bxmFrcX37uMMmJR6j8='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://avatars.githubusercontent.com https://lh3.googleusercontent.com; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com; worker-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; frame-src https://codesentinel-d67ca.firebaseapp.com https://accounts.google.com https://apis.google.com
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+/signup
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://apis.google.com 'sha256-3CS6Fo9HvzZScl5fomdyzEcP9bxmFrcX37uMMmJR6j8='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://avatars.githubusercontent.com https://lh3.googleusercontent.com; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com; worker-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; frame-src https://codesentinel-d67ca.firebaseapp.com https://accounts.google.com https://apis.google.com
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+/auth/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://apis.google.com 'sha256-3CS6Fo9HvzZScl5fomdyzEcP9bxmFrcX37uMMmJR6j8='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://avatars.githubusercontent.com https://lh3.googleusercontent.com; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com; worker-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; frame-src https://codesentinel-d67ca.firebaseapp.com https://accounts.google.com https://apis.google.com
+/app
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://apis.google.com 'sha256-3CS6Fo9HvzZScl5fomdyzEcP9bxmFrcX37uMMmJR6j8='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://avatars.githubusercontent.com https://lh3.googleusercontent.com; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com; worker-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; frame-src https://codesentinel-d67ca.firebaseapp.com https://accounts.google.com https://apis.google.com
+/app/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://apis.google.com 'sha256-3CS6Fo9HvzZScl5fomdyzEcP9bxmFrcX37uMMmJR6j8='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://avatars.githubusercontent.com https://lh3.googleusercontent.com; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com; worker-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; frame-src https://codesentinel-d67ca.firebaseapp.com https://accounts.google.com https://apis.google.com
+/assets/codesentinel-basis-worker-*.js
+  Content-Security-Policy: default-src 'none'; script-src 'unsafe-eval'; connect-src 'none'; worker-src 'none'

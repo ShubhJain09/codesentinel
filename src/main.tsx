@@ -13,23 +13,35 @@ import { MotionConfig } from 'motion/react';
 import { lazy, StrictMode, Suspense, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { Finding } from './app/Finding';
-import {
-  Findings, Home, Integrations, NewScan, NotFound, PullDetail, Repositories, RepositoryDetail, Rules, ScanReport, Scans,
-} from './app/pages';
+import { AcademicProvider } from './academic/client';
 import { WorkspaceAccess, WorkspaceEntry } from './app/Access';
-import { AppShell } from './app/Shell';
-import { Detective } from './app/screens/Detective';
-import { Studio } from './app/screens/Studio';
-import { PullRequests } from './app/screens/Directories';
-import { Auth } from './app/screens/Auth';
-import { Organization, Organizations } from './app/screens/Organizations';
-import { Platform } from './app/screens/Platform';
 import { Support, supportRoutes } from './app/screens/Support';
-import { AccountSettings, Profile } from './app/screens/Account';
-import { CompareScans } from './app/screens/ScanWorkspace';
 import { Landing } from './site/Landing';
-import { Specimen } from './site/Specimen';
+
+const AppShell=lazy(()=>import('./app/Shell').then(module=>({default:module.AppShell})));
+const Auth=lazy(()=>import('./app/screens/Auth').then(module=>({default:module.Auth})));
+const Specimen=lazy(()=>import('./site/Specimen').then(module=>({default:module.Specimen})));
+const Finding=lazy(()=>import('./app/Finding').then(module=>({default:module.Finding})));
+const Detective=lazy(()=>import('./app/screens/Detective').then(module=>({default:module.Detective})));
+const Studio=lazy(()=>import('./app/screens/Studio').then(module=>({default:module.Studio})));
+const PullRequests=lazy(()=>import('./app/screens/Directories').then(module=>({default:module.PullRequests})));
+const Organization=lazy(()=>import('./app/screens/Organizations').then(module=>({default:module.Organization})));
+const Organizations=lazy(()=>import('./app/screens/Organizations').then(module=>({default:module.Organizations})));
+const Platform=lazy(()=>import('./app/screens/Platform').then(module=>({default:module.Platform})));
+const AccountSettings=lazy(()=>import('./app/screens/Account').then(module=>({default:module.AccountSettings})));
+const Profile=lazy(()=>import('./app/screens/Account').then(module=>({default:module.Profile})));
+const CompareScans=lazy(()=>import('./app/screens/ScanWorkspace').then(module=>({default:module.CompareScans})));
+const Findings=lazy(()=>import('./app/pages').then(module=>({default:module.Findings})));
+const Home=lazy(()=>import('./app/pages').then(module=>({default:module.Home})));
+const Integrations=lazy(()=>import('./app/pages').then(module=>({default:module.Integrations})));
+const NewScan=lazy(()=>import('./app/pages').then(module=>({default:module.NewScan})));
+const NotFound=lazy(()=>import('./app/pages').then(module=>({default:module.NotFound})));
+const PullDetail=lazy(()=>import('./app/pages').then(module=>({default:module.PullDetail})));
+const Repositories=lazy(()=>import('./app/pages').then(module=>({default:module.Repositories})));
+const RepositoryDetail=lazy(()=>import('./app/pages').then(module=>({default:module.RepositoryDetail})));
+const Rules=lazy(()=>import('./app/pages').then(module=>({default:module.Rules})));
+const ScanReport=lazy(()=>import('./app/pages').then(module=>({default:module.ScanReport})));
+const Scans=lazy(()=>import('./app/pages').then(module=>({default:module.Scans})));
 
 const CharacterPreview = import.meta.env.DEV ? lazy(() => import('./app/character/Preview')) : null;
 
@@ -41,12 +53,14 @@ function ScrollTop() {
   return null;
 }
 
+// Start the browser app and connect its screens to the router and session provider.
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
+        <AcademicProvider>
         <ScrollTop />
-        <Routes>
+        <Suspense fallback={<p className="cs-route-pending" role="status">Loading page…</p>}><Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/specimen" element={<Specimen />} />
           {CharacterPreview && <Route path="/character-preview" element={<Suspense fallback={null}><CharacterPreview /></Suspense>} />}
@@ -59,6 +73,7 @@ createRoot(document.getElementById('root')!).render(
           <Route element={<WorkspaceAccess />}>
           <Route path="/app" element={<AppShell />}>
             <Route index element={<Home />} />
+            <Route path="complete-profile" element={<Profile />} />
             <Route path="new-scan" element={<NewScan />} />
             <Route path="scans" element={<Scans />} />
             <Route path="scans/compare" element={<CompareScans />} />
@@ -72,7 +87,8 @@ createRoot(document.getElementById('root')!).render(
             <Route path="repositories/:repositoryId" element={<RepositoryDetail />} />
             <Route path="repositories/:repositoryId/pulls/:pullNumber" element={<PullDetail />} />
             <Route path="rules" element={<Rules />} />
-            <Route path="integrations" element={<Integrations />} />
+            <Route path="firebase-workspace" element={<NotFound />} />
+          <Route path="integrations" element={<Integrations />} />
             <Route path="org" element={<Organization />} />
             <Route path="org/:section" element={<Organization />} />
             <Route path="orgs" element={<Organizations />} />
@@ -84,6 +100,7 @@ createRoot(document.getElementById('root')!).render(
           </Route>
           <Route element={<AppShell />}>
             <Route path="/console/admin" element={<Platform key="admin" console="admin" />} />
+            <Route path="/console/platform" element={<NotFound />} />
             <Route path="/console/owner" element={<Platform key="owner" console="owner" />} />
           </Route>
           </Route>
@@ -92,7 +109,8 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/status/:code" element={<Support route="status" />} />
             <Route path="*" element={<Support route="404" />} />
           </Route>
-        </Routes>
+        </Routes></Suspense>
+        </AcademicProvider>
       </BrowserRouter>
     </MotionConfig>
   </StrictMode>,

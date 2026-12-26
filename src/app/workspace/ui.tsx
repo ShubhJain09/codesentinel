@@ -33,6 +33,14 @@ export function PageHeader({ crumbs, context, title, description, action, meta, 
   );
 }
 
+export function NotFound({ title = 'Page unavailable', description = 'This workspace page could not be found.' }: {
+  title?: string;
+  description?: string;
+}) {
+  return <div className="ws-page"><PageHeader title={title} description={description} />
+    <div className="ws-inline-actions"><Link className="ws-button" to="/app">Overview</Link><Link className="ws-button" to="/app/scans">Scans</Link></div></div>;
+}
+
 export function Breadcrumbs({ items }: { items: readonly { label: ReactNode; to?: string; mono?: boolean }[] }) {
   return (
     <nav aria-label="Breadcrumb" className="ws-breadcrumbs">
