@@ -30,7 +30,8 @@ function Example({ rule, line, flagged }: { rule: Rule; line: string; flagged: b
 export function Rules() {
   const [query, setQuery] = useSearchParams();
   const {findings}=useFixtureWorkspace();
-  const search = query.get('q')?.trim().toLowerCase() ?? '';
+  const rawSearch = query.get('q') ?? '';
+  const search = rawSearch.trim().toLowerCase();
   const rules = [...RULES].sort((a, b) => SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity) || a.id.localeCompare(b.id))
     .filter(rule => !search || `${rule.id} ${rule.name} ${rule.category} ${rule.cwe}`.toLowerCase().includes(search));
   const selected = RULES.find(rule => rule.id === query.get('rule'));
@@ -46,7 +47,7 @@ export function Rules() {
       <p>{RULESET_VERSION} · {RULES.length} deterministic rules. Matches come from patterns on checked lines.</p></div></div>
       <div className="cs-core-toolbar"><SearchField label="Search rules" placeholder="Search rules…" value={query.get('q')??''} onChange={value=>update('q',value)} /></div>
       {rules.length ? <ul className="cs-core-rows" aria-label="Rule catalog">{rules.map(rule=><li key={rule.id} className="cs-core-row">
-        <div><div className="cs-core-row-title"><Link to={`?rule=${rule.id}`}>{rule.name}</Link><code className="cs-core-tag">{rule.id}</code></div>
+        <div><div className="cs-core-row-title"><Link to={rawSearch ? `?q=${encodeURIComponent(rawSearch)}&rule=${rule.id}` : `?rule=${rule.id}`}>{rule.name}</Link><code className="cs-core-tag">{rule.id}</code></div>
           <p>{rule.summary}</p><div className="cs-core-row-meta">{rule.category} · {rule.cwe}</div></div>
         <div className="cs-core-row-aside"><span className="cs-rule-severity"><SeverityBars severity={rule.severity} label /></span><small>{findings.filter(f=>f.rule.id===rule.id).length} matches in this workspace</small></div>
       </li>)}</ul> : <EmptyState compact title="No rules match." />}
@@ -54,7 +55,7 @@ export function Rules() {
     <div className="cs-rule-detail">
       {selected && <article className="ws-detail" aria-labelledby="rule-title">
         <header className="ws-detail-head">
-          <Link to="/app/rules">Security rules</Link><p className="ws-mono ws-muted">{selected.id}</p>
+          <Link to={rawSearch ? `/app/rules?q=${encodeURIComponent(rawSearch)}` : '/app/rules'}>Security rules</Link><p className="ws-mono ws-muted">{selected.id}</p>
           <h1 id="rule-title">{selected.name}</h1>
           <p className="ws-muted">{selected.summary}</p>
           <div className="ws-chip-row"><span className="cs-rule-severity"><SeverityBars severity={selected.severity} label /></span><span className="ws-chip ws-mono">{selected.cwe}</span><span className="ws-chip">{selected.category}</span></div>
