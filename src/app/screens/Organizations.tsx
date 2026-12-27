@@ -1,5 +1,5 @@
 import { Box, Building2, CircleCheck, Link2, Plus, Users } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { REPOSITORIES } from '../../data/fixtures';
 import { activeWorkspace, createOrganization, demoScope, reviseOrganization, savePreference, selectWorkspace, useDemo, type DemoOrg, type DemoRole } from '../demo/state';
@@ -87,6 +87,7 @@ function OrganizationSection({org,section}:{org:DemoOrg;section:string}) {
   const [notice,setNotice]=useState('');
   const [description,setDescription]=useState(org.description);
   const [person,setPerson]=useState<{id:string;label:string;action:'remove'|'revoke'}>();
+  const peopleRef=useRef<HTMLDivElement>(null);
   const environments=String(prefs[org.id+':environments']??(org.id==='sample'?'Standard|Acme template':'Standard')).split('|').filter(Boolean);
   const entry=(label:string)=>org.id+':'+label;
   const save=(label:string,value:boolean|string,description:string)=>{
@@ -108,7 +109,7 @@ function OrganizationSection({org,section}:{org:DemoOrg;section:string}) {
   </div>;
   if(section==='members') {
     const rows=org.members.filter(m=>m.name.toLowerCase().includes(search.trim().toLowerCase())&&(!roleFilter||m.role===roleFilter));
-    return <div className="cs-org-section">
+    return <div className="cs-org-section" ref={peopleRef} tabIndex={-1}>
       <h2>People</h2><p>Manage role and team assignments for this local organization preview.</p>
       <div className="cs-core-toolbar"><input className="cs-core-select" aria-label="Search members" placeholder="Search members" value={search} onChange={e=>setSearch(e.currentTarget.value)}/>
         <select className="cs-core-select" value={roleFilter} aria-label="Filter role" onChange={e=>setRoleFilter(e.currentTarget.value)}><option value="">All roles</option>{roles.map(r=><option key={r}>{r}</option>)}</select></div>
@@ -145,7 +146,7 @@ function OrganizationSection({org,section}:{org:DemoOrg;section:string}) {
       ])}/><p role="status">{notice}</p>
       {person && <Confirmation title={person.action==='remove'?'Remove member?':'Revoke invitation?'}
         description={`${person.label} will be affected in this local workspace preview.`}
-        confirmLabel={person.action==='remove'?'Remove member':'Revoke invitation'} onCancel={()=>setPerson(undefined)} onConfirm={()=>{
+        confirmLabel={person.action==='remove'?'Remove member':'Revoke invitation'} returnFocus={peopleRef} onCancel={()=>setPerson(undefined)} onConfirm={()=>{
           if(person.action==='remove') reviseOrganization(org.id,`Removed ${person.label}`,data=>({...data,members:data.members.filter(member=>member.id!==person.id)}));
           else reviseOrganization(org.id,`Revoked invitation for ${person.label}`,data=>({...data,invites:data.invites.map(invite=>invite.id===person.id?{...invite,status:'revoked'}:invite)}));
           setNotice(person.action==='remove'?'Local member removed.':'Local invitation revoked.');
