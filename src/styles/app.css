@@ -1014,3 +1014,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.cs-route-pending {
+  min-height: 100dvh;
+  padding: 24px;
+}

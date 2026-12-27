@@ -1,0 +1,66 @@
+rules:
+  - id: codesentinel.python.dynamic-eval
+    languages: [python]
+    severity: ERROR
+    message: Dynamic eval() can execute input as Python code; avoid interpreting untrusted strings.
+    pattern: eval(...)
+    metadata: { cwe: CWE-95, category: security }
+  - id: codesentinel.python.shell-true
+    languages: [python]
+    severity: ERROR
+    message: subprocess with shell=True may allow command injection when arguments are untrusted.
+    patterns:
+      - pattern-either:
+          - pattern: subprocess.run(..., shell=True, ...)
+          - pattern: subprocess.Popen(..., shell=True, ...)
+    metadata: { cwe: CWE-78, category: security }
+  - id: codesentinel.python.insecure-pickle
+    languages: [python]
+    severity: WARNING
+    message: pickle.loads() on untrusted data can execute arbitrary code during deserialization.
+    pattern: pickle.loads(...)
+    metadata: { cwe: CWE-502, category: security }
+  - id: CS-002
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Use explicit operations or a bounded parser instead of evaluating strings as code.
+    patterns:
+      - pattern: eval(...)
+      - pattern-not: eval("...")
+  - id: CS-003
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Review HTML insertion. For plain text, assign textContent.
+    patterns:
+      - pattern: $ELEMENT.innerHTML = $VALUE
+      - pattern-not: $ELEMENT.innerHTML = "..."
+  - id: CS-001
+    languages: [generic]
+    severity: ERROR
+    message: A credential-like name is assigned a hardcoded string. Confirm whether the value is sensitive.
+    paths:
+      include:
+        - "*.js"
+        - "*.ts"
+        - "*.py"
+    pattern-regex: >-
+      (?i)\b[A-Za-z_0-9-]*(?:api[_-]?key|secret|password|passwd|access[_-]?token|auth[_-]?token)[A-Za-z_0-9-]*\s*[:=]\s*(["'])(?!(?:change[_ -]?me|placeholder|example|not[_ -]?set|redacted)\1)[^\r\n"']{8,}\1
+    metadata: { cwe: CWE-798, category: security }
+  - id: CS-004
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: SQL is constructed with a concatenated value. Check the caller boundary and use parameters.
+    patterns:
+      - pattern: $DB.query($SQL + $VALUE, ...)
+      - pattern-not: $DB.query($SQL + "...", ...)
+      - metavariable-regex:
+          metavariable: $SQL
+          regex: >-
+            (?is)^["']\s*(select|insert|update|delete|with)\b
+    metadata: { cwe: CWE-89, category: security }
+  - id: CS-005
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Node TLS peer verification is disabled for the process if this assignment runs.
+    pattern: process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"
+    metadata: { cwe: CWE-295, category: security }

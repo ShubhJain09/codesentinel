@@ -2,6 +2,30 @@ import { AlertCircle, ArrowRight, FilePenLine, Shield, WifiOff } from 'lucide-re
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import copy from './legal-copy.json';
+import { CONNECTED } from '../../academic/client';
+import { policies } from '../../../shared/policy';
+
+const evaluationPolicy = {
+  terms:{
+    title:'Evaluation Terms',kicker:'Legal',draft:true,meta:[policies.terms,'Effective date pending'],
+    s:[
+      ['Academic evaluation','CodeSentinel is provided for controlled academic evaluation. Use synthetic data or source you have permission to scan. Keep your evaluation access code and account credentials private.'],
+      ['Your account','Use a unique username and protect your sign-in methods. Organization owners manage access to organization workspaces. A date of birth is optional and never required to register.'],
+      ['Using scan results','A recorded match requires review. A no-match result covers only the enabled checks and scanned inputs. You decide whether to accept a proposal or make changes.'],
+    ],
+  },
+  privacy:{
+    title:'Evaluation Privacy Notice',kicker:'Legal',draft:true,meta:[policies.privacy,'Effective date pending'],
+    s:[
+      ['Account records','CodeSentinel stores your email, username, display name, session and security events, and policy acknowledgments. Date of birth is optional and is visible in your account settings only.'],
+      ['Phone verification','When SMS verification is available, your phone number is used to prove control of the number and complete account setup. It stays private. The app shows only a masked number and the verification status. A new number requires fresh verification.'],
+      ['Phone retention','A verified number is kept until it is replaced or the account is removed. Pending verification expires after ten minutes. Used or replaced challenges are cleared and older pending records are pruned during later verification activity.'],
+      ['External services','If you select a sign-in provider, it confirms your account identifier and verified email. If email delivery is configured, the email service sends account verification and recovery codes and links. When SMS is enabled, a verification provider receives the phone number and verification request.'],
+      ['Source and evidence','The service stores authorized scan inputs and review records within their workspace. Code Detective sends a source excerpt to the configured provider only with separate permission. Use synthetic data for this evaluation.'],
+    ],
+  },
+} as const;
+
 
 export const supportRoutes=[
   ['docs','Documentation','docs'],['changelog','Changelog','changelog'],
@@ -37,7 +61,8 @@ export function Support({route}:{route:string}) {
   const {code}=useParams();
   const current=supportRoutes.find(([value])=>value===route);
   const error=errors.find(([value])=>value===(code??route)) ?? (!current?errors[1]:undefined);
-  const doc=current&&copy[current[2]];
+  const isEvaluationPolicy=CONNECTED&&(route==='terms'||route==='privacy');
+  const doc=isEvaluationPolicy?evaluationPolicy[route]:current&&copy[current[2]];
   const [topic,setTopic]=useState('Using the sample workspace');
   const [notice,setNotice]=useState('');
   const sections=route==='docs'?sectionsForDocs:doc?.s??[];
@@ -53,7 +78,7 @@ export function Support({route}:{route:string}) {
       <div className="cs-report-export"><Link className="cs-button cs-button-primary" to="/app">Back to Overview</Link><Link className="cs-button" to="/help">Get help</Link></div>
     </section> : doc&&<article className="cs-support-document">
       <p className="cs-support-kicker">{doc.kicker}</p><h1>{doc.title}</h1><p className="cs-support-meta">{doc.meta.join(' · ')}</p>
-      {'draft' in doc && <div className="cs-support-banner"><FilePenLine size={16} aria-hidden="true"/>Draft pending legal review. Effective date and version are placeholders.</div>}
+      {'draft' in doc && <div className="cs-support-banner"><FilePenLine size={16} aria-hidden="true"/>{isEvaluationPolicy?'Evaluation draft pending review. No effective date has been approved.':'Draft pending legal review. Effective date and version are placeholders.'}</div>}
       {sections.length>0&&<nav className="cs-support-toc" aria-label="On this page"><p>On this page</p><ol>{sections.map(([heading],i)=><li key={heading}><a href={`#${sectionID(i)}`}>{i+1}. {heading}</a></li>)}</ol></nav>}
       {sections.map(([heading,...paragraphs],i)=><section key={heading} id={sectionID(i)}><h2>{i+1}. {heading}</h2>{paragraphs.map(line=><p key={line}>{line}</p>)}</section>)}
       {route==='docs'&&<div className="cs-report-export"><Link className="cs-button" to="/app/sample?return=%2Fapp%2Fnew-scan">Run a sample scan <ArrowRight size={14} aria-hidden="true"/></Link><Link className="cs-button" to="/app/enter">Open workspace</Link></div>}
