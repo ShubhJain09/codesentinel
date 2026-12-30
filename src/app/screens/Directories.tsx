@@ -62,11 +62,23 @@ export function Repositories() {
           </div><div className="cs-core-row-aside">
             {latest ? <Link to={scanHref(latest.scan.id)}><ScanStatus state={repo.outcome} label={reportLabel(latest)} layout="inline" /></Link> : <ScanStatus state="unscanned" />}
             {latest && <small>Latest scan {latest.scan.id} · <Time iso={latest.scan.startedAt} /></small>}
-            <div><Link className="cs-button" to={`/app/detective?${links}`}>Ask Detective</Link><Link className="cs-button" to={`/app/studio?${links}`}>Open in Studio</Link></div>
+            <div><Link className="cs-button" aria-label={`Ask Detective for ${repo.name}`} to={`/app/detective?${links}`}>Ask Detective</Link><Link className="cs-button" aria-label={`Open in Studio for ${repo.name}`} to={`/app/studio?${links}`}>Open in Studio</Link></div>
           </div></li>;
       })}
     </ul>
-    {!rows.length && <EmptyState title="No repositories match these filters." action={<button type="button" className="cs-button" onClick={()=>setQuery({})}>Clear filters</button>} />}
+    {repositories.length === 0 ? (
+      <EmptyState
+        title="No repositories in this workspace yet."
+        action={<Link className="cs-button" to="/app/integrations"><Plug size={15} aria-hidden="true" />Manage access</Link>}
+      >
+        Connect GitHub repository access to bring repositories into this workspace.
+      </EmptyState>
+    ) : !rows.length ? (
+      <EmptyState
+        title="No repositories match these filters."
+        action={<button type="button" className="cs-button" onClick={()=>setQuery({})}>Reset filters</button>}
+      />
+    ) : null}
   </div>;
 }
 
