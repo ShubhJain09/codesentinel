@@ -1,6 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Menu from '@radix-ui/react-dropdown-menu';
-import { useRef, type ComponentPropsWithoutRef, type ReactElement, type ReactNode } from 'react';
+import { useRef, type ComponentPropsWithoutRef, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { SEVERITY_LABEL, SEVERITY_ORDER, type Severity } from '../../data/rules';
 import { STATUS_LABEL, type ReviewStatus } from '../../lib/store';
 
@@ -43,15 +43,17 @@ export function Ledger({ items }: { items: readonly LedgerItem[] }) {
   </div>)}</dl>;
 }
 
-export function Confirmation({title, description, confirmLabel='Confirm', onConfirm, onCancel}: {
+export function Confirmation({title, description, confirmLabel='Confirm', onConfirm, onCancel, returnFocus}: {
   title:string; description:string; confirmLabel?:string; onConfirm:()=>void; onCancel:()=>void;
+  returnFocus?:RefObject<HTMLElement|null>;
 }) {
   const trigger=useRef(document.activeElement);
   return <Dialog.Root open onOpenChange={open=>{if(!open)onCancel();}}>
     <Dialog.Portal><Dialog.Overlay className="cs-veil"/><Dialog.Content className="cs-portal cs-palette cs-account-dialog" onCloseAutoFocus={event=>{
-      if(trigger.current instanceof HTMLElement&&trigger.current.isConnected) {
+      const target=trigger.current instanceof HTMLElement&&trigger.current.isConnected?trigger.current:returnFocus?.current;
+      if(target instanceof HTMLElement) {
         event.preventDefault();
-        trigger.current.focus();
+        target.focus();
       }
     }}>
       <Dialog.Title>{title}</Dialog.Title><Dialog.Description>{description}</Dialog.Description>

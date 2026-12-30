@@ -1,5 +1,5 @@
 import { Box, Building2, CircleCheck, Link2, Plus, Users } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { REPOSITORIES } from '../../data/fixtures';
 import { activeWorkspace, createOrganization, demoScope, reviseOrganization, savePreference, selectWorkspace, useDemo, type DemoOrg, type DemoRole } from '../demo/state';
@@ -18,10 +18,10 @@ const policyRows=[
   ['require-2fa','Require two-factor authentication for members'],
 ] as const;
 
-export function DemoTable({ label, heads, rows }: {label:string;heads:readonly string[];rows:readonly (readonly ReactNode[])[]}) {
+export function DemoTable({ label, heads, rows, keys }: {label:string;heads:readonly string[];rows:readonly (readonly ReactNode[])[];keys?:readonly string[]}) {
   return <div className="cs-source-frame cs-demo-table" role="region" tabIndex={0} aria-label={label}>
     <table><thead><tr>{heads.map((head,index)=><th key={index} scope="col">{head}</th>)}</tr></thead>
-    <tbody>{rows.map((row,index)=><tr key={index}>{row.map((cell,col)=><td key={col}>{cell}</td>)}</tr>)}</tbody></table>
+    <tbody>{rows.map((row,index)=><tr key={keys?.[index]??index}>{row.map((cell,col)=><td key={col}>{cell}</td>)}</tr>)}</tbody></table>
     {!rows.length&&<p className="cs-core-message">No records in this view.</p>}
   </div>;
 }
@@ -87,6 +87,7 @@ function OrganizationSection({org,section}:{org:DemoOrg;section:string}) {
   const [notice,setNotice]=useState('');
   const [description,setDescription]=useState(org.description);
   const [person,setPerson]=useState<{id:string;label:string;action:'remove'|'revoke'}>();
+  const peopleRef=useRef<HTMLDivElement>(null);
   const environments=String(prefs[org.id+':environments']??(org.id==='sample'?'Standard|Acme template':'Standard')).split('|').filter(Boolean);
   const entry=(label:string)=>org.id+':'+label;
   const save=(label:string,value:boolean|string,description:string)=>{
@@ -108,11 +109,11 @@ function OrganizationSection({org,section}:{org:DemoOrg;section:string}) {
   </div>;
   if(section==='members') {
     const rows=org.members.filter(m=>m.name.toLowerCase().includes(search.trim().toLowerCase())&&(!roleFilter||m.role===roleFilter));
-    return <div className="cs-org-section">
+    return <div className="cs-org-section" ref={peopleRef} tabIndex={-1}>
       <h2>People</h2><p>Manage role and team assignments for this local organization preview.</p>
       <div className="cs-core-toolbar"><input className="cs-core-select" aria-label="Search members" placeholder="Search members" value={search} onChange={e=>setSearch(e.currentTarget.value)}/>
         <select className="cs-core-select" value={roleFilter} aria-label="Filter role" onChange={e=>setRoleFilter(e.currentTarget.value)}><option value="">All roles</option>{roles.map(r=><option key={r}>{r}</option>)}</select></div>
-      <DemoTable label="Members" heads={['Member','Role','Team','Action']} rows={rows.map(member=>[
+      <DemoTable label="Members" heads={['Member','Role','Team','Action']} keys={rows.map(member=>member.id)} rows={rows.map(member=>[
         member.name,<select aria-label={`Role for ${member.name}`} className="cs-core-select" value={member.role} onChange={event=>{
           const value=event.currentTarget.value as DemoRole;
           if(member.role==='Owner'&&value!=='Owner'&&org.members.filter(m=>m.role==='Owner').length===1){setNotice('Keep at least one organization owner.');return;}
@@ -145,7 +146,7 @@ function OrganizationSection({org,section}:{org:DemoOrg;section:string}) {
       ])}/><p role="status">{notice}</p>
       {person && <Confirmation title={person.action==='remove'?'Remove member?':'Revoke invitation?'}
         description={`${person.label} will be affected in this local workspace preview.`}
-        confirmLabel={person.action==='remove'?'Remove member':'Revoke invitation'} onCancel={()=>setPerson(undefined)} onConfirm={()=>{
+        confirmLabel={person.action==='remove'?'Remove member':'Revoke invitation'} returnFocus={peopleRef} onCancel={()=>setPerson(undefined)} onConfirm={()=>{
           if(person.action==='remove') reviseOrganization(org.id,`Removed ${person.label}`,data=>({...data,members:data.members.filter(member=>member.id!==person.id)}));
           else reviseOrganization(org.id,`Revoked invitation for ${person.label}`,data=>({...data,invites:data.invites.map(invite=>invite.id===person.id?{...invite,status:'revoked'}:invite)}));
           setNotice(person.action==='remove'?'Local member removed.':'Local invitation revoked.');
