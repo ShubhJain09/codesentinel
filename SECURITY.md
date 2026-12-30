@@ -1,6 +1,6 @@
 # Security policy
 
-CodeSentinel is an academic security-review preview. We accept vulnerability reports for the public V2.1.0 frontend prerelease and the current source, including the connected Phase 11 preview. There is no supported production release. The sample uses fictional fixtures; connected authentication, scanning, integrations and execution require isolated local configuration and operator verification.
+CodeSentinel is an academic security-review preview. We accept vulnerability reports for the current source, the public [V3.0 full-stack preview](https://github.com/ShubhJain09/codesentinel/releases/tag/v3.0.0-preview.1), and the [V2.1.0 frontend prerelease](https://github.com/ShubhJain09/codesentinel/releases/tag/v2.1.0). There is no supported production release. The sample uses fictional fixtures; connected authentication, scanning, integrations and execution require isolated local configuration and operator verification.
 
 ## Report a vulnerability privately
 

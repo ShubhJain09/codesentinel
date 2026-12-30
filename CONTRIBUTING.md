@@ -22,7 +22,7 @@ Open the [sample workspace](http://127.0.0.1:5190/app/sample). The [README](READ
 2. Branch from the latest `main`. Use a descriptive branch name such as `fix/finding-filter` and keep the pull request focused.
 3. Use the existing React, TypeScript, and CSS conventions. Keep scanner evidence separate from simulated assistance. Preserve secret redaction, coverage labels, and review history when changing scan or review flows. Use fictional or redacted examples in tests and screenshots.
 4. Open a pull request targeting `main`. Explain the behavior, list the checks you ran, and link the issue when one exists. Use the actual human author for each commit and credit genuine collaborators.
-5. Update the branch with `main`, let the required checks finish, and resolve review conversations before merging. Protect main requires `Application checks` and `Chromium browser tests`. Review dependency review and CodeQL results when available.
+5. Update the branch with `main`, let the required checks finish, and resolve review conversations before merging. Protect main requires an approving review from an eligible reviewer, `Application checks`, `Chromium browser tests`, and `Dependency review`. New reviewable commits dismiss stale approvals. Review CodeQL results when available.
 
 ## Run checks for the change
 
