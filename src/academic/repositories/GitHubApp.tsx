@@ -2,7 +2,8 @@ import { localContributionReview } from '../client';
 import {useState,type FormEvent,type ReactNode} from 'react';
 import {Link,useNavigate,useSearchParams} from 'react-router-dom';
 import {academicPath,humanError,request,useRemote} from '../client';
-import { Book, ChevronDown, CircleDot, File, Folder, GitBranch, GitCommitHorizontal, GitPullRequest, Github, Globe2, Lock, ScanLine, ShieldCheck, Users } from 'lucide-react';
+import { Book, ChevronDown, CircleDot, File, Folder, GitBranch, GitCommitHorizontal, GitPullRequest, Globe2, Lock, ScanLine, ShieldCheck, Users } from 'lucide-react';
+import { GitHubIcon } from '../../components/GitHubIcon';
 import { CopyButton, Syntax } from '../../app/workspace/Evidence';
 import { ScanStatus, Time } from '../../app/workspace/ui';
 import { Details,RequestState} from '../Frame';
@@ -54,7 +55,7 @@ export function GitHubAppConnection({workspaceId,connection,canImport,repositori
   return <>
     <div className="cs-integration-lead">
     <section className="cs-core-panel cs-integration-grant" aria-labelledby="cs-github-grant">
-      <div className="cs-management-section-head"><h2 id="cs-github-grant"><Github size={18} aria-hidden="true"/> GitHub repository access</h2>
+      <div className="cs-management-section-head"><h2 id="cs-github-grant"><GitHubIcon size={18} aria-hidden="true"/> GitHub repository access</h2>
         <span className="cs-core-tag">{grantLabel}</span></div>
       {connection.state==='unconfigured'?<p>Repository authorization requires the separate CodeSentinel GitHub App. Public repository access, when configured, uses the fallback below.</p>:<>
         <p>{connection.state==='authorized'?<>Authorization saved for <strong>@{connection.login}</strong>. CodeSentinel checks access when you browse or scan.</>:
@@ -216,7 +217,7 @@ export function ImportedRepositoryBrowser({workspaceId,repository,embedded=false
     <div className={embedded?'cs-embedded-repo':'cs-core-page cs-repo-page'}>
       <div className="cs-core-heading"><div>{embedded?<h2>{repository.name}</h2>:<h1>{repository.name}</h1>}
         {meta.value?.description&&<p>{meta.value.description}</p>}</div>
-        <div className="cs-repo-heading-tags"><span className="cs-core-tag"><Github size={14} aria-hidden="true"/> GitHub App</span>
+        <div className="cs-repo-heading-tags"><span className="cs-core-tag"><GitHubIcon size={14} aria-hidden="true"/> GitHub App</span>
           {meta.value&&<span className="cs-core-tag">
             {meta.value.visibility==='public'?<Globe2 size={14} aria-hidden="true"/>:<Lock size={14} aria-hidden="true"/>}
             {meta.value.visibility}

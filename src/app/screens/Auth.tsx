@@ -1,5 +1,6 @@
 import { GoogleIcon } from '../../components/GoogleIcon';
-import { ArrowRight, Check, Github, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check, ShieldCheck } from 'lucide-react';
+import { GitHubIcon } from '../../components/GitHubIcon';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Character, CharacterMotionButton } from '../character/Character';
@@ -176,7 +177,7 @@ function AuthView({ screen, destination, onActivity }: {screen:string; destinati
     <span>I acknowledge the <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy notice</Link>.</span></label>;
   const emailField=<label>Email<input name="email" type="email" autoComplete="off" placeholder="name@example.test" required maxLength={60}/></label>;
   const providers=<div className="cs-auth-providers">
-    <Link to={to('/auth/provider?via=github')}><Github size={17} aria-hidden="true"/>Continue with GitHub</Link>
+    <Link to={to('/auth/provider?via=github')}><GitHubIcon size={17} aria-hidden="true"/>Continue with GitHub</Link>
     <Link to={to('/auth/provider?via=google')}><GoogleIcon/>Continue with Google</Link>
   </div>;
   const fields: Record<string,ReactNode> = {
@@ -409,7 +410,7 @@ function ConnectedAuth() {
   }
   const providerButtons=<div className="cs-auth-providers">{(['google','github'] as const).map(provider=><button key={provider} type="button"
     disabled={busy||!connected.session.security?.[provider]||(cloud&&!popupClient)} onClick={()=>void startProvider(provider)}>
-    {provider==='google'?<GoogleIcon/>:<Github size={17} aria-hidden="true"/>}
+    {provider==='google'?<GoogleIcon/>:<GitHubIcon size={17} aria-hidden="true"/>}
     {signup?'Continue with':'Sign in with'} {provider==='google'?'Google':'GitHub'}{connected.session.security?.[provider]?'':' (setup required)'}
   </button>)}</div>;
   return <AuthFrame screen={screen} destination={destination} activity={activity} onboarding={false}>

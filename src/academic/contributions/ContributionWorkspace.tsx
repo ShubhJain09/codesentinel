@@ -10,7 +10,8 @@ import { findingLink,scanLink } from '../evidence/security-presentation';
 import { ChangeNavigator, ChangeSummary, PatchEvidence, PullState, RevisionLabel } from './ChangeWorkspace';
 import { lookupRule } from '../../../shared/rules';
 import { MarkdownEditor } from './MarkdownEditor';
-import { ArrowLeft, ArrowRight, BookOpen, CircleDot, FileCheck2, GitBranch, GitCompare, GitPullRequest, Github, MessageSquare, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, CircleDot, FileCheck2, GitBranch, GitCompare, GitPullRequest, MessageSquare, ShieldCheck } from 'lucide-react';
+import { GitHubIcon } from '../../components/GitHubIcon';
 import type { Repository,Scan } from '../../../shared/types';
 import './contributions.css';
 
@@ -36,7 +37,7 @@ function RepoSelect({label,value,repos,onChange,locked}:{
   const list=repos.filter(repo=>repo.integration==='app');
   const [publicMode,setPublicMode]=useState(!!value.name);
   return <>
-    <label className="cs-contribution-repo-select"><span><Github size={15} aria-hidden="true"/> {label}</span><select value={value.id||((value.name||publicMode)?'external':'')} disabled={locked} onChange={event=>{
+    <label className="cs-contribution-repo-select"><span><GitHubIcon size={15} aria-hidden="true"/> {label}</span><select value={value.id||((value.name||publicMode)?'external':'')} disabled={locked} onChange={event=>{
       const selected=event.currentTarget.value;
       setPublicMode(selected==='external');onChange(selected==='external'?noTarget:repositoryInput(selected));
     }}>
@@ -227,7 +228,7 @@ function Composer({workspace,base,initial,loaded,publication,repos,afterSave}:{
 
       <aside className="cs-contribution-tools" aria-label="Contribution tools">
         {repositoryName&&<section className="cs-contribution-panel cs-contribution-aside" aria-label="Repository context">
-          <h2><Github size={16} aria-hidden="true"/> Repository context</h2>
+          <h2><GitHubIcon size={16} aria-hidden="true"/> Repository context</h2>
           {selectedRepository?<Link className="cs-context-link" to={'/app/repositories/'+selectedRepository.id}>
             {repositoryName} <ArrowRight size={13} aria-hidden="true"/></Link>:<strong>{repositoryName}</strong>}
           <p>{selectedRepository?'GitHub App repository':'Public repository handoff'}{guide?.visibility?' · '+guide.visibility:''}</p>

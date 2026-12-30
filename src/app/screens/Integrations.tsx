@@ -1,4 +1,5 @@
-import { CodeXml, GitBranch, Github, Plug, Terminal, User } from 'lucide-react';
+import { CodeXml, GitBranch, Plug, Terminal, User } from 'lucide-react';
+import { GitHubIcon } from '../../components/GitHubIcon';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { activeWorkspace, demoScope, savePreference, useDemo } from '../demo/state';
@@ -41,7 +42,7 @@ function IntegrationView() {
         <section className="cs-core-panel"><h2><User size={17} aria-hidden="true"/> Sign-in identity <span className="cs-core-tag">{state.signedIn?'Demo identity':'Sample access'}</span></h2>
           <p>Provider identity identifies the account. Repository access is managed separately through the GitHub App.</p>
           <Link className="cs-button" to="/app/settings?section=connections">Manage in Settings</Link></section>
-        <section className="cs-core-panel"><h2><Github size={17} aria-hidden="true"/> Repository access · GitHub App <span className="cs-core-tag">{app}</span></h2>
+        <section className="cs-core-panel"><h2><GitHubIcon size={17} aria-hidden="true"/> Repository access · GitHub App <span className="cs-core-tag">{app}</span></h2>
           <p>{state.signedIn?'Install and verify an illustrative connection to preview repository authorization.':'The sample uses bundled repositories. The installation preview stays in this browser.'}</p>
           {installed ? <div className="cs-report-export">
             {app==='Installed preview' ? <button className="cs-button cs-button-primary" type="button" onClick={()=>save('app','Verified preview','Verified locally. No GitHub request or webhook was sent.')}>Verify connection</button>

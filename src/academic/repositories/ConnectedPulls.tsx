@@ -1,6 +1,7 @@
 import { localContributionReview } from '../client';
 import { useState } from 'react';
-import { ArrowDownRight, ArrowRight, BookOpen, GitPullRequest, Github } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, BookOpen, GitPullRequest } from 'lucide-react';
+import { GitHubIcon } from '../../components/GitHubIcon';
 import { Link, useSearchParams } from 'react-router-dom';
 import { EmptyState, SearchField } from '../../app/workspace/ui';
 import { academicPath, useAcademic, useRemote } from '../client';
@@ -47,14 +48,14 @@ export function ConnectedPulls({workspaceId}: {workspaceId:string}) {
     </header>
     <RequestState loading={github.loading} error={github.error}>
       {repo?<section aria-label="GitHub pull requests">
-        <label className="cs-directory-select"><span><Github size={16} aria-hidden="true"/> Repository</span>
+        <label className="cs-directory-select"><span><GitHubIcon size={16} aria-hidden="true"/> Repository</span>
           <select className="cs-core-select" value={repo.id} onChange={event=>setQuery({repo:event.currentTarget.value})}>
             {repos.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
         </label>
         <PullDirectory key={repo.id} workspaceId={workspaceId} repo={repo} local={local}/>
       </section>:app&&<section className="cs-core-panel cs-pull-connect" aria-labelledby="cs-pull-connect-heading">
-        <span className="cs-directory-icon"><Github size={20} aria-hidden="true"/></span>
+        <span className="cs-directory-icon"><GitHubIcon size={20} aria-hidden="true"/></span>
         <div><h2 id="cs-pull-connect-heading">{setup[app.state][0]}</h2><p>{setup[app.state][1]}</p></div>
         <Link className="cs-button cs-button-primary" to="/app/integrations">Manage GitHub access <ArrowRight size={15} aria-hidden="true"/></Link>
       </section>}

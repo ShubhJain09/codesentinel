@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Github, UserRound } from 'lucide-react';
+import { UserRound } from 'lucide-react';
+import { GitHubIcon } from '../../components/GitHubIcon';
 import { academicPath, humanError, request, useAcademic, useRemote } from '../client';
 import { Action, Details, RequestState } from '../Frame';
 import { scanLink } from '../evidence/Scans';
@@ -68,7 +69,7 @@ export function GitHubIntegration({workspaceId}: {workspaceId:string}) {
   </section>;
   return <div className="cs-core-page cs-account-page cs-management cs-connected-integrations">
     <header className="cs-account-head">
-      <span className="cs-account-avatar" aria-hidden="true"><Github size={20}/></span>
+      <span className="cs-account-avatar" aria-hidden="true"><GitHubIcon size={20}/></span>
       <div><h1>Integrations</h1><p>GitHub connections for {session.workspaces.find(item=>item.id===workspaceId)?.name}.</p></div>
       <Link className="cs-button" to="/app/repositories">Open repositories</Link>
     </header>
