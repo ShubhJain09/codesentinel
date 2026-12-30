@@ -10,6 +10,40 @@ test('confirming a revoke that removes its trigger moves focus to the People sec
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByRole('dialog').getByRole('button',{name:'Revoke invitation'}).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  const active=await page.evaluate(()=>document.activeElement?.className??'');
-  expect(active).toContain('cs-org-section');
+  await expect(page.locator('.cs-org-section')).toBeFocused();
+});
+
+test('confirming a member removal that removes its trigger moves focus to the People section',async({page})=>{
+  await page.goto('/app/sample');
+  await expect(page).toHaveURL(/\/app$/);
+  await page.goto('/app/org/members');
+  await page.getByRole('row').filter({hasText:'Jordan'}).getByRole('button',{name:'Remove',exact:true}).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('dialog').getByRole('button',{name:'Remove member'}).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('.cs-org-section')).toBeFocused();
+});
+
+test('cancelling a revoke returns focus to the Revoke button',async({page})=>{
+  await page.goto('/app/sample');
+  await expect(page).toHaveURL(/\/app$/);
+  await page.goto('/app/org/members');
+  await page.getByLabel('Sample display name').fill('Focus reviewer');
+  await page.getByRole('button',{name:'Create demo invitation'}).click();
+  await page.getByRole('button',{name:'Revoke',exact:true}).first().click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('dialog').getByRole('button',{name:'Cancel',exact:true}).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Revoke',exact:true}).first()).toBeFocused();
+});
+
+test('cancelling a member removal returns focus to the Remove button',async({page})=>{
+  await page.goto('/app/sample');
+  await expect(page).toHaveURL(/\/app$/);
+  await page.goto('/app/org/members');
+  await page.getByRole('row').filter({hasText:'Jordan'}).getByRole('button',{name:'Remove',exact:true}).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('dialog').getByRole('button',{name:'Cancel',exact:true}).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('row').filter({hasText:'Jordan'}).getByRole('button',{name:'Remove',exact:true})).toBeFocused();
 });
