@@ -11,6 +11,7 @@ import {
 import { ScanTable } from './shared';
 import { useDemo } from '../demo/state';
 import { RepositoryBar } from './RepositoryDetail';
+import { pullNotesKey, readPullNotes, savePullNotes, type PullNote } from './pullNotes';
 
 type PullTab = 'conversation' | 'commits' | 'checks' | 'findings' | 'files' | 'scans';
 const pullTabs: readonly PullTab[] = ['conversation', 'commits', 'checks', 'findings', 'files', 'scans'];
@@ -18,6 +19,7 @@ const pullTabs: readonly PullTab[] = ['conversation', 'commits', 'checks', 'find
 export function PullDetail() {
   const { repositoryId = '', pullNumber = '' } = useParams();
   const source = useFixtureWorkspace();
+  const { workspace } = useDemo();
   const [query] = useSearchParams();
   const repository = source.repositories.find(item => item.name === repositoryId);
   const pull = source.getPull(repositoryId, Number(pullNumber));
@@ -25,18 +27,19 @@ export function PullDetail() {
   const finding=pull.latest?.findings.find(item=>item.fingerprint===query.get('finding'));
   return <><RepositoryBar repository={repository} tab="pulls" branch={pull.pr.branch} file={finding?.path??query.get('path')??''}
     {...(finding?{scan:finding.scanId,finding:finding.fingerprint}:{})} />
-    <PullView key={`${repositoryId}-${pullNumber}`} pull={pull} saveReview={source.saveReview} /></>;
+    <PullView key={`${workspace}-${repositoryId}-${pullNumber}`} pull={pull} saveReview={source.saveReview} /></>;
 }
 
 function PullView({ pull, saveReview }: { pull: FixturePull; saveReview: ReturnType<typeof useFixtureWorkspace>['saveReview'] }) {
   const { pr, latest, runs, files } = pull;
-  const { profile }=useDemo();
+  const { profile, workspace }=useDemo();
   const location = useLocation();
   const [query, setQuery] = useSearchParams();
   const findings = latest?.findings ?? [];
   const requested = query.get('tab') as PullTab | null;
   const tab: PullTab = requested && pullTabs.includes(requested) ? requested : query.has('finding') ? 'findings' : 'conversation';
-  const [notes, setNotes] = useState<string[]>([]);
+  const noteKey = pullNotesKey(workspace, pr.repo, pr.number);
+  const [notes, setNotes] = useState<PullNote[]>(() => readPullNotes(noteKey));
   const [draft, setDraft] = useState('');
   const selected = findings.find(finding => finding.fingerprint === query.get('finding')) ?? findings[0];
   const set = (changes: Record<string, string | undefined>) => {
@@ -82,8 +85,8 @@ function PullView({ pull, saveReview }: { pull: FixturePull; saveReview: ReturnT
     <div role="tabpanel" id={`pull-panel-${tab}`} aria-labelledby={`pull-tab-${tab}`} className="ws-tab-panel">
       {tab === 'conversation' && <div className="cs-pr-conversation">
         <article className="cs-source-frame"><header><strong>{pr.author}</strong> opened this sample pull request</header><p className="cs-core-message">{pr.summary}</p></article>
-        {notes.map((note,index)=><article className="cs-source-frame" key={index}><header><strong>{profile.name}</strong> · local review note</header><p className="cs-core-message">{note}</p></article>)}
-        <form className="cs-source-frame" onSubmit={event=>{event.preventDefault(); if(draft.trim()) { setNotes([...notes,draft.trim()]); setDraft(''); } }}>
+        {notes.map((note,index)=><article className="cs-source-frame" key={index}><header><strong>{note.author}</strong> · local review note</header><p className="cs-core-message">{note.text}</p></article>)}
+        <form className="cs-source-frame" onSubmit={event=>{event.preventDefault(); if(draft.trim()) { const next=[...notes,{text:draft.trim(),author:profile.name}]; savePullNotes(noteKey,next); setNotes(next); setDraft(''); } }}>
           <header>Leave a local review note</header>
           <textarea aria-label="Local review note" value={draft} onChange={event=>setDraft(event.currentTarget.value)} maxLength={1000} placeholder="Write a note for this session" />
           <button type="submit" disabled={!draft.trim()} className="cs-button">Add note</button>
