@@ -22,4 +22,17 @@ describe('pull request local notes', () => {
     expect(readPullNotes(pullNotesKey('sample', 'billing-api', 43))).toEqual([]);
     expect(readPullNotes(pullNotesKey('personal', 'billing-api', 42))).toEqual([]);
   });
+
+  it('does not throw when sessionStorage writes fail and keeps earlier stored notes', () => {
+    const key = pullNotesKey('sample', 'billing-api', 42);
+    const saved = [{ text: 'Saved before failure', author: 'Mira Kovač' }];
+    savePullNotes(key, saved);
+    const working = globalThis.sessionStorage;
+    Object.defineProperty(globalThis, 'sessionStorage', {
+      value: { ...working, getItem: working.getItem.bind(working), setItem: () => { throw new DOMException('quota exceeded', 'QuotaExceededError'); } },
+      configurable: true,
+    });
+    expect(() => savePullNotes(key, [...saved, { text: 'Not persisted', author: 'Mira Kovač' }])).not.toThrow();
+    expect(readPullNotes(key)).toEqual(saved);
+  });
 });
