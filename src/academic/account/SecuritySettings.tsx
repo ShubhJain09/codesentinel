@@ -1,4 +1,4 @@
-import { Github } from 'lucide-react';
+import { GitHubIcon } from '../../components/GitHubIcon';
 import { GoogleIcon } from '../../components/GoogleIcon';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -179,7 +179,7 @@ export function SecuritySettings({state,email,reload,phone,phoneError,password,a
         const linked=state.providers.includes(provider);
         const alternate=state.hasPassword||state.providers.some(other=>other!==provider&&state[other]);
         return <li key={provider} className="cs-core-row"><span className="cs-managed-identity"><span className="cs-account-avatar" aria-hidden="true">
-          {provider==='github'?<Github size={17}/>:<GoogleIcon/>}</span>
+          {provider==='github'?<GitHubIcon size={17}/>:<GoogleIcon/>}</span>
           <strong>{label[provider]}<small>{linked?'Connected':state[provider]?'Not connected':'Setup required'}</small></strong>
         </span>
           {linked?<button className="cs-button" disabled={busy||!state.recent||!alternate||state.firebaseLive} onClick={()=>mutate('/unlink',{provider},label[provider]+' disconnected.','providers')}>Disconnect {label[provider]}</button>

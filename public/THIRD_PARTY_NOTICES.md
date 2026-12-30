@@ -72,7 +72,8 @@ Package versions come from the lockfile and the production bundle module invento
 | `framer-motion` | 14.9.0 | MIT | [License](third-party-licenses/npm/framer-motion-14.9.0.txt) |
 | `get-nonce` | 1.0.1 | MIT | [License](third-party-licenses/npm/get-nonce-1.0.1.txt) |
 | `libphonenumber-js` | 1.13.17 | MIT | [License](third-party-licenses/npm/libphonenumber-js-1.13.17.txt) · [Upstream numbering metadata attribution and Apache license](third-party-licenses/vendored/google-libphonenumber-metadata-APACHE-2.0.txt) |
-| `lucide-react` | 0.469.0 | ISC | [License](third-party-licenses/npm/lucide-react-0.469.0.txt) |
+| `lucide-react` | 1.96.0 | ISC and Feather MIT | [License](third-party-licenses/npm/lucide-react-1.96.0.txt) |
+| Vendored GitHub outline from `lucide-react` | 0.469.0 | ISC and Feather MIT | [Legacy license](third-party-licenses/npm/lucide-react-0.469.0.txt) · [Feather license](third-party-licenses/vendored/feather-MIT.txt) |
 | `motion` | 14.9.0 | MIT | [License](third-party-licenses/npm/motion-14.9.0.txt) |
 | `motion-dom` | 14.9.0 | MIT | [License](third-party-licenses/npm/motion-dom-14.9.0.txt) |
 | `motion-utils` | 14.7.0 | MIT | [License](third-party-licenses/npm/motion-utils-14.7.0.txt) |

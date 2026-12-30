@@ -1,4 +1,5 @@
-import { Building2, Github, House, IdCard, KeyRound, Link2, Lock, Mail, Monitor, Pencil, ShieldCheck, User } from 'lucide-react';
+import { Building2, House, IdCard, KeyRound, Link2, Lock, Mail, Monitor, Pencil, ShieldCheck, User } from 'lucide-react';
+import { GitHubIcon } from '../../components/GitHubIcon';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { initials } from '../../app/screens/Account';
@@ -107,7 +108,7 @@ export function AccountProfile({account}: {account:AcademicAccount}) {
               const state=security.value!;
               const linked=state.providers.includes(provider);
               return <li className="cs-core-row" key={provider}>
-                <span className="cs-managed-identity"><span className="cs-account-avatar" aria-hidden="true">{provider==='github'?<Github size={17}/>:<GoogleIcon/>}</span>
+                <span className="cs-managed-identity"><span className="cs-account-avatar" aria-hidden="true">{provider==='github'?<GitHubIcon size={17}/>:<GoogleIcon/>}</span>
                   <strong>{label}<small>Account sign-in</small></strong></span>
                 <span className="cs-core-tag" data-connected={linked}>{linked?'Connected':state[provider]?'Not connected':'Setup required'}</span>
               </li>;
