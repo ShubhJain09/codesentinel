@@ -23,7 +23,7 @@ describe('pull request local notes', () => {
     expect(readPullNotes(pullNotesKey('personal', 'billing-api', 42))).toEqual([]);
   });
 
-  it('does not throw when sessionStorage writes fail and keeps earlier stored notes', () => {
+  it('does not throw when sessionStorage writes fail and keeps the newly added note after navigating away and back', () => {
     const key = pullNotesKey('sample', 'billing-api', 42);
     const saved = [{ text: 'Saved before failure', author: 'Mira Kovač' }];
     savePullNotes(key, saved);
@@ -32,7 +32,10 @@ describe('pull request local notes', () => {
       value: { ...working, getItem: working.getItem.bind(working), setItem: () => { throw new DOMException('quota exceeded', 'QuotaExceededError'); } },
       configurable: true,
     });
-    expect(() => savePullNotes(key, [...saved, { text: 'Not persisted', author: 'Mira Kovač' }])).not.toThrow();
-    expect(readPullNotes(key)).toEqual(saved);
+    const withNewNote = [...saved, { text: 'Added while storage is full', author: 'Mira Kovač' }];
+    expect(() => savePullNotes(key, withNewNote)).not.toThrow();
+    // Leaving the pull request and returning re-reads the notes for the same key.
+    expect(readPullNotes(key)).toEqual(withNewNote);
+    expect(readPullNotes(pullNotesKey('sample', 'billing-api', 43))).toEqual([]);
   });
 });
