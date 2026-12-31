@@ -73,6 +73,8 @@ function CaseList({ entries, current, trail }: {
   </aside>;
 }
 
+const LINE_KIND_LABEL: Record<DisplayLine['kind'], string> = { add: 'Added line', del: 'Removed line', ctx: 'Context line' };
+
 function EvidenceWindow({ entry, diff }: { entry: Entry; diff: boolean }) {
   const [wrap, setWrap] = useState(false);
   const { selected, hunks, finding, file, report } = entry;
@@ -87,7 +89,7 @@ function EvidenceWindow({ entry, diff }: { entry: Entry; diff: boolean }) {
     return <div className="cs-code-line" data-kind={line.kind} data-flagged={Boolean(marked)} key={line.id}>
       <span aria-hidden="true" />
       <span className="cs-gutter" aria-hidden="true">{diff ? line.oldNo : ''}</span>
-      <span className="cs-gutter"><span className="visually-hidden">{line.newNo ? 'Line ' : 'Removed line '}</span>{line.newNo ?? <span className="visually-hidden">{line.oldNo}</span>}</span>
+      <span className="cs-gutter"><span className="visually-hidden">{LINE_KIND_LABEL[line.kind]}{diff && line.oldNo !== null ? `, old line ${line.oldNo}` : ''}{line.newNo !== null ? `, new line ${line.newNo}` : ''}. </span>{line.newNo ?? <span aria-hidden="true">{line.oldNo}</span>}</span>
       <span className="cs-code-sign" aria-hidden="true">{line.kind === 'add' ? '+' : line.kind === 'del' ? '−' : ''}</span>
       <code>{marked && <span className="visually-hidden">Flagged evidence. </span>}
         <Syntax text={line.displayText} ranges={marked?.ranges ?? []} />
